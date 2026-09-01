@@ -305,5 +305,17 @@
 <body>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
+
+  <!-- 네이버 프리미엄 로그분석 공통 스크립트 (검색광고 전환 추적용, 공통키 s_3fd3b9f6f767) -->
+  <script type="text/javascript" src="//wcs.naver.net/wcslog.js"></script>
+  <script type="text/javascript">
+    if (!wcs_add) var wcs_add = {};
+    wcs_add["wa"] = "s_3fd3b9f6f767";
+    if (!_nasa) var _nasa = {};
+    if (window.wcs) {
+      wcs.inflow();
+      wcs_do(_nasa);
+    }
+  </script>
 </body>
 </html>
