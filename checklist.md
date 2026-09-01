@@ -76,37 +76,42 @@
 - [x] 실시간 직통 대화(운영자 합류)는 이번 범위 제외
 
 ### 1. 캐릭터 이미지
-- [ ] 기본 이미지 1장 생성 → 표정 5종 파생(동일 인물)
-- [ ] 480px JPEG 6종 + idle 영상(눈 깜빡임 루프) → `public/iroom/`
+- [x] 기본 이미지 1장 생성 → 표정 5종 파생(동일 인물)
+- [x] 480px JPEG 5종 + idle 영상(눈 깜빡임 루프) → `public/iroom/`
 
 ### 2. 서버 (Cloudflare Pages Functions)
-- [ ] `functions/api/chat.ts` — 이룸쌤 SYSTEM + 이중엔진(Claude/Workers AI) + 가드 6종
-- [ ] `functions/api/consult.ts` — 접수 → 솔라피 LMS(요약+전문)
-- [ ] `functions/api/chat-relay.ts` — 접수 후 이어진 대화 추가 보고
-- [ ] `functions/api/_sms.ts` — 솔라피 HMAC 발송 헬퍼
+- [x] `functions/api/chat.ts` — 이룸쌤 SYSTEM + 이중엔진(Claude/Workers AI) + 가드 6종
+- [x] `functions/api/consult.ts` — 접수 → 솔라피 LMS(요약+전문)
+- [x] `functions/api/chat-relay.ts` — 접수 후 이어진 대화 추가 보고
+- [x] `functions/api/_sms.ts` — 솔라피 HMAC 발송 헬퍼
 
 ### 3. 위젯
-- [ ] `src/components/IroomChat.tsx` (원페이지 → 섹션 IntersectionObserver 안내)
-- [ ] `src/styles/iroom.css` (**wrap pointer-events 함정 반영**)
-- [ ] `src/lib/entry.ts` 유입경로 판별
-- [ ] `src/components/QuickLead.tsx` 인챗 접수 폼
+- [x] `src/components/common/IroomChat.tsx` (원페이지 → 섹션 IntersectionObserver 안내)
+- [x] `src/styles/iroom.css` (**wrap pointer-events 함정 반영**)
+- [x] `src/lib/entry.ts` 유입경로 판별
+- [x] `src/components/common/QuickLead.tsx` 인챗 접수 폼
 
 ### 4. 기존 화면 연결
-- [ ] ContactSection 폼 → `/api/consult` 실제 전송 + 동의 체크
-- [ ] App.tsx에 위젯 장착
+- [x] ContactSection 폼 → `/api/consult` 실제 전송 + 동의 체크
+- [x] App.tsx에 위젯 장착
 
 ### 5. 개인정보 (사이트에 방침이 아예 없음 — 신규 작성)
-- [ ] `public/privacy/index.html` 개인정보처리방침(챗봇 조항·위탁표 포함)
-- [ ] 접수 폼 필수 동의 + 방침 링크, 방침 URL 200 확인
+- [x] `public/privacy/index.html` 개인정보처리방침(챗봇 조항·위탁표 포함)
+- [x] 접수 폼 필수 동의 + 방침 링크, 방침 URL 200 확인
 
 ### 6. 배포 설정
-- [ ] Workers AI 바인딩(Pages API PATCH)
-- [ ] 시크릿 — ANTHROPIC_API_KEY / SOLAPI_API_KEY / SOLAPI_API_SECRET / SOLAPI_SENDER / ALERT_TO_PHONE
+- [x] Workers AI 바인딩(Pages API PATCH)
+- [x] 시크릿 — ANTHROPIC_API_KEY / SOLAPI_API_KEY / SOLAPI_API_SECRET / SOLAPI_SENDER / ALERT_TO_PHONE
 
 ### 7. 검증
-- [ ] 챗봇 시나리오 13종(기본·정체·핵심상담·오프토픽·단정유도·대화창 전화번호·모순 등)
-- [ ] 360x640·412x732에서 클릭 가로채기(elementFromPoint) 검사
-- [ ] 프리렌더 dist에 위젯 흔적 0
-- [ ] build·lint 통과
-- [ ] 접수 실발송 1건(문자 도착 확인)
-- [ ] 배포 후 프로덕션 스모크 + IndexNow
+- [x] 챗봇 시나리오 13종(기본·정체·핵심상담·오프토픽·단정유도·대화창 전화번호·모순 등)
+- [x] 클릭 가로채기(elementFromPoint) 검사
+- [x] 프리렌더 dist에 위젯 흔적 0
+- [x] build·lint·functions 타입체크 통과
+- [x] 접수 실발송(챗봇·홈폼·이어짐 3종 모두 도착 확인)(문자 도착 확인)
+- [x] 배포 후 프로덕션 스모크 + IndexNow
+
+### 남은 것 (사용자 판단)
+- [ ] 원장님께 "테스트 문자 2통은 시험 발송이었다" 안내 (2026-09-02 00:41·00:43 발송분)
+- [ ] 칼럼 페이지(/columns/*)에도 이룸쌤 붙일지 — 지금은 홈에만 있다(별도 바닐라 JS 위젯 필요)
+- [ ] 학점나비 프로모 모달이 첫 화면을 덮어 이룸쌤과 겹친다 — 노출 조건 조정 검토
