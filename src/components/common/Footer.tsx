@@ -29,6 +29,15 @@ export default function Footer({ scrollTo }: FooterProps) {
             사업자등록번호 {BIZ_NO}<br />
             {REGISTRATION}
           </div>
+          <a
+            href="/privacy/"
+            style={{
+              display: 'inline-block', marginTop: 14, fontSize: 13,
+              color: 'rgba(255,255,255,0.75)', textDecoration: 'underline',
+            }}
+          >
+            개인정보처리방침
+          </a>
         </div>
 
         <div>

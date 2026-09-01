@@ -62,3 +62,51 @@
 - [ ] 프람피(오늘학교) 학원 등록: https://academy.prompie.com/administrators/intro/ (사용자)
 - [ ] 학부모 리뷰 확보 — 네이버 플레이스·디렉터리 (사용자)
 - [ ] 1개월 뒤 ChatGPT/Perplexity에 "경주 수학학원 추천" 질의해 인용 여부 점검
+
+---
+
+## 2026-09-02 호객꾼 설치 — 상담 챗봇 "이룸쌤"
+
+### 0. 확정 사항 (사용자)
+- [x] 손님 페르소나 — 경주 황성동 중·고등 자녀를 둔 학부모(주로 어머니). 성적이 걱정돼 밤에 검색
+- [x] 캐릭터 — **이룸쌤**, 30대 여성 상담실장, 차분하고 또박또박, 신뢰감
+- [x] 전환 목표 — **성함+전화번호 접수** → 원장님(010-4812-6947) 문자
+- [x] 문자 내용 — 이름·연락처·학년·유입경로 + **대화 요약 + 대화 전문**
+- [x] 기존 "온라인 상담 신청" 폼도 같은 접수 서버에 연결(지금은 아무 데도 안 보내는 가짜)
+- [x] 실시간 직통 대화(운영자 합류)는 이번 범위 제외
+
+### 1. 캐릭터 이미지
+- [ ] 기본 이미지 1장 생성 → 표정 5종 파생(동일 인물)
+- [ ] 480px JPEG 6종 + idle 영상(눈 깜빡임 루프) → `public/iroom/`
+
+### 2. 서버 (Cloudflare Pages Functions)
+- [ ] `functions/api/chat.ts` — 이룸쌤 SYSTEM + 이중엔진(Claude/Workers AI) + 가드 6종
+- [ ] `functions/api/consult.ts` — 접수 → 솔라피 LMS(요약+전문)
+- [ ] `functions/api/chat-relay.ts` — 접수 후 이어진 대화 추가 보고
+- [ ] `functions/api/_sms.ts` — 솔라피 HMAC 발송 헬퍼
+
+### 3. 위젯
+- [ ] `src/components/IroomChat.tsx` (원페이지 → 섹션 IntersectionObserver 안내)
+- [ ] `src/styles/iroom.css` (**wrap pointer-events 함정 반영**)
+- [ ] `src/lib/entry.ts` 유입경로 판별
+- [ ] `src/components/QuickLead.tsx` 인챗 접수 폼
+
+### 4. 기존 화면 연결
+- [ ] ContactSection 폼 → `/api/consult` 실제 전송 + 동의 체크
+- [ ] App.tsx에 위젯 장착
+
+### 5. 개인정보 (사이트에 방침이 아예 없음 — 신규 작성)
+- [ ] `public/privacy/index.html` 개인정보처리방침(챗봇 조항·위탁표 포함)
+- [ ] 접수 폼 필수 동의 + 방침 링크, 방침 URL 200 확인
+
+### 6. 배포 설정
+- [ ] Workers AI 바인딩(Pages API PATCH)
+- [ ] 시크릿 — ANTHROPIC_API_KEY / SOLAPI_API_KEY / SOLAPI_API_SECRET / SOLAPI_SENDER / ALERT_TO_PHONE
+
+### 7. 검증
+- [ ] 챗봇 시나리오 13종(기본·정체·핵심상담·오프토픽·단정유도·대화창 전화번호·모순 등)
+- [ ] 360x640·412x732에서 클릭 가로채기(elementFromPoint) 검사
+- [ ] 프리렌더 dist에 위젯 흔적 0
+- [ ] build·lint 통과
+- [ ] 접수 실발송 1건(문자 도착 확인)
+- [ ] 배포 후 프로덕션 스모크 + IndexNow

@@ -14,6 +14,7 @@ import InstagramSection from './components/sections/InstagramSection';
 import FAQSection from './components/sections/FAQSection';
 import PromoModal from './components/common/PromoModal';
 import ContactSection from './components/sections/ContactSection';
+import IroomChat from './components/common/IroomChat';
 
 export default function App() {
   const [activeNav, setActiveNav] = useState('home');
@@ -151,6 +152,9 @@ export default function App() {
           카카오톡
         </a>
       </div>
+
+      {/* 상담 안내 캐릭터 — 마운트 후에만 렌더되어 프리렌더 HTML에는 흔적이 남지 않는다 */}
+      <IroomChat />
     </>
   );
 }

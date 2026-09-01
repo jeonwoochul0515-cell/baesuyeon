@@ -1,15 +1,73 @@
 import { useState } from 'react';
 import FadeIn from '../common/FadeIn';
 import { PHONE, ADDRESS } from '../../data/constants';
+import { getAttr } from '../../lib/entry';
+import { saveFailedLead } from '../../lib/leadOutbox';
 
 export default function ContactSection() {
   const [formData, setFormData] = useState({ name: '', phone: '', grade: '', message: '' });
+  const [consent, setConsent] = useState(false);
   const [formSent, setFormSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [errMsg, setErrMsg] = useState('');
 
-  const handleSubmit = () => {
-    if (!formData.name || !formData.phone) return;
-    setFormSent(true);
-    setTimeout(() => setFormSent(false), 3000);
+  // 이 폼은 오랫동안 화면에만 "신청 완료"를 띄우고 어디로도 보내지 않았다(2026-09-02 발견).
+  // 이제 챗봇과 같은 접수 서버(/api/consult)를 써서 원장님 휴대폰으로 문자가 나간다.
+  const handleSubmit = async () => {
+    if (sending) return;
+    const name = formData.name.trim();
+    const phone = formData.phone.replace(/[^0-9]/g, '');
+    if (name.length < 2) {
+      setErrMsg('학생 이름을 입력해 주세요.');
+      return;
+    }
+    if (!/^01[0-9]{8,9}$/.test(phone)) {
+      setErrMsg('휴대전화 번호를 확인해 주세요. (예: 010-1234-5678)');
+      return;
+    }
+    if (!consent) {
+      setErrMsg('개인정보 수집·이용에 동의해 주세요.');
+      return;
+    }
+    setErrMsg('');
+    setSending(true);
+    try {
+      const res = await fetch('/api/consult', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          phone,
+          grade: formData.grade,
+          message: formData.message,
+          via: '홈 상담신청 폼',
+          attr: getAttr(),
+        }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setFormSent(true);
+    } catch (err) {
+      // 서버·회선 문제는 기기에 보관했다가 다음 방문 때 자동으로 다시 보낸다.
+      // 접수가 안 됐는데 "완료"를 띄우면 연락처가 소리 없이 사라진다 — 그러지 않는다.
+      const code = Number((err as Error).message);
+      const retriable = !Number.isFinite(code) || code >= 500 || code === 429;
+      if (retriable) {
+        saveFailedLead({
+          name,
+          phone,
+          grade: formData.grade,
+          message: formData.message,
+          via: '홈 상담신청 폼',
+        });
+        setErrMsg(
+          `연결이 불안정해 접수가 완료되지 않았습니다. 남겨 주신 내용은 이 기기에 보관했다가 다음 방문 때 자동으로 다시 접수합니다. 급하시면 전화 ${PHONE}로 연락 주세요.`,
+        );
+      } else {
+        setErrMsg(`접수 중 문제가 생겼습니다. 전화 ${PHONE}로 연락 주시면 바로 도와드리겠습니다.`);
+      }
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -141,15 +199,57 @@ export default function ContactSection() {
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   style={{ resize: 'vertical' }}
                 />
+                <label
+                  style={{
+                    display: 'flex', gap: 8, alignItems: 'flex-start',
+                    fontSize: 13, lineHeight: 1.6, color: 'var(--text)', cursor: 'pointer', marginTop: 2,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    style={{ marginTop: 3, width: 16, height: 16, accentColor: 'var(--primary)', flex: 'none' }}
+                  />
+                  <span>
+                    상담 회신을 위해 이름·연락처·학년·문의내용을 수집·이용하는 데 동의합니다.{' '}
+                    <a
+                      href="/privacy/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: 'var(--primary)', textDecoration: 'underline' }}
+                    >
+                      개인정보처리방침
+                    </a>
+                  </span>
+                </label>
+
                 <button
                   className="cta-btn"
                   onClick={handleSubmit}
-                  style={{ width: '100%', justifyContent: 'center', fontSize: 17, marginTop: 4, padding: '17px 36px' }}
+                  disabled={sending}
+                  style={{
+                    width: '100%', justifyContent: 'center', fontSize: 17, marginTop: 4, padding: '17px 36px',
+                    opacity: sending ? 0.6 : 1,
+                  }}
                 >
-                  무료 상담 신청하기
+                  {sending ? '접수 중…' : '무료 상담 신청하기'}
                 </button>
+
+                {errMsg && (
+                  <div
+                    role="alert"
+                    style={{
+                      fontSize: 13, lineHeight: 1.6, color: '#B3261E',
+                      background: '#FDECEA', borderRadius: 8, padding: '10px 12px',
+                    }}
+                  >
+                    {errMsg}
+                  </div>
+                )}
+
                 <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
-                  개인정보는 상담 목적으로만 사용되며 안전하게 관리됩니다
+                  개인정보는 상담 회신 목적으로만 사용되며 안전하게 관리됩니다
                 </div>
               </div>
             )}
