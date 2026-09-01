@@ -146,6 +146,7 @@ export default function IroomChat() {
   const [pending, setPending] = useState(false);
   const [typed, setTyped] = useState(0); // 마지막 답변의 타이핑 진행도
   const [leadOpen, setLeadOpen] = useState(false);
+  const [nearContact, setNearContact] = useState(false); // 상담신청 구간에서는 위젯이 비킨다
   const [prefillPhone, setPrefillPhone] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -176,7 +177,11 @@ export default function IroomChat() {
     let t2 = 0;
     if (!spokenRecently('home')) {
       markSpoken('home');
-      t2 = window.setTimeout(() => setBubble(true), 4300);
+      // 폰에서는 첫 화면에서 말풍선을 띄우지 않는다 — 히어로의 "무료 상담 신청"·"전화 상담"
+      // 버튼 바로 위에 앉아 통째로 가려버리기 때문(2026-09-02 폰 화면 실측).
+      // 아바타만 먼저 나오고, 손님이 아래로 내려가 버튼이 없는 화면에 닿으면 그때 말을 건다.
+      const phone = window.matchMedia('(max-width: 560px)').matches;
+      if (!phone) t2 = window.setTimeout(() => setBubble(true), 4300);
     }
     return () => {
       window.clearTimeout(t1);
@@ -186,12 +191,31 @@ export default function IroomChat() {
 
   useEffect(() => {
     openRef.current = open;
+    // 대화창이 열려 있는 동안에는 화면 아래 고정 CTA 바를 내린다 — 대화창이 그 위를 덮어
+    // 전화·카카오톡 버튼이 눌리지 않기 때문(태블릿 폭에서 실측). 대화창 안에 같은 버튼이 있다.
+    document.body.classList.toggle('iroom-chat-open', open);
     try {
       sessionStorage.setItem(KEY_OPEN, open ? '1' : '0');
     } catch {
       /* 무시 */
     }
+    return () => document.body.classList.remove('iroom-chat-open');
   }, [open]);
+
+  // 상담신청 구간에서는 위젯이 비킨다 — 그 화면의 전화·카카오톡 버튼이 전환의 마지막 관문인데
+  // 캐릭터가 그 위에 앉으면 전환을 직접 깎아먹는다(2026-09-02 폰 화면 실측으로 확인).
+  // 화면 아래 고정 CTA 바가 같은 구간에서 숨는 것과 같은 원칙이다.
+  useEffect(() => {
+    if (!mounted) return;
+    const el = document.getElementById('contact');
+    if (!el) return;
+    const obs = new IntersectionObserver((es) => setNearContact(es.some((e) => e.isIntersecting)), {
+      rootMargin: '0px 0px -15% 0px',
+      threshold: 0,
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [mounted]);
 
   // 원페이지 사이트라 경로가 바뀌지 않는다 — 화면 가운데 띠에 들어온 섹션을 감지해 먼저 말을 건다.
   // (라우트 이동만 보고 있으면 캐릭터가 스크롤 내내 조용해진다)
@@ -212,6 +236,10 @@ export default function IroomChat() {
           if (openRef.current) {
             // 대화창이 열려 있으면 말풍선 대신 대화 안에 안내를 이어붙인다
             setMessages((m) => [...m, { role: 'assistant', content: line, expression: 'explain' }]);
+          } else if (id === 'contact') {
+            // 상담신청 구간에서는 말풍선을 띄우지 않는다 — 전화·카카오톡 버튼을 가리기 때문.
+            // 이미 결심한 손님을 붙잡는 것보다 버튼을 비워 주는 편이 낫다.
+            break;
           } else {
             greeting.current = line;
             setPeek(true); // 등장 대기(3.5초) 전에 스크롤해도 안내가 보이게
@@ -227,6 +255,16 @@ export default function IroomChat() {
     nodes.forEach((n) => obs.observe(n));
     return () => obs.disconnect();
   }, [mounted]);
+
+  // 말풍선은 잠깐 떠 있다가 스스로 접힌다 — 폰에서는 말풍선이 화면 폭을 거의 다 차지해
+  // 그 아래 있는 전화·카카오톡 버튼을 가린다(2026-09-02 사용자 지적).
+  // 접혀도 캐릭터가 사라지는 것은 아니다. 아바타는 그대로 있고, 다음 화면에서 다시 말을 건다.
+  useEffect(() => {
+    if (!bubble) return;
+    const dwell = Math.min(20000, 8000 + greeting.current.length * 45); // 읽을 시간만큼만
+    const t = window.setTimeout(() => setBubble(false), dwell);
+    return () => window.clearTimeout(t);
+  }, [bubble, bubbleKey]);
 
   // 말풍선 첫마디 타이핑
   useEffect(() => {
@@ -468,16 +506,25 @@ export default function IroomChat() {
   return (
     <>
       {/* 플로팅 아바타 + 먼저 건네는 말풍선 */}
-      {peek && !open && (
+      {peek && !open && !nearContact && (
         <div className="iroom-dock">
           {bubble && (
             <div className="iroom-bubble" role="dialog" aria-label="이룸쌤의 인사">
+              {/* 축소 버튼 — 말풍선만 접는다(캐릭터를 끄는 스위치가 아니다).
+                  폰에서 말풍선이 아래 버튼을 가릴 때 손님이 바로 치울 수 있어야 한다. */}
+              <button
+                className="iroom-bubble-hide"
+                onClick={() => setBubble(false)}
+                aria-label="말풍선 접기"
+                title="접기"
+              >
+                ⌄
+              </button>
               <p className="iroom-bubble-name">이룸쌤 · 이룸수학 상담실장</p>
               <p className="iroom-bubble-text">
                 {greeting.current.slice(0, bubbleTyped)}
                 {bubbleTyped < greeting.current.length && <span className="iroom-caret" />}
               </p>
-              {/* 끄기 버튼 없음 — 캐릭터를 잠재울 스위치를 UI에 두지 않는다 */}
               <div className="iroom-bubble-actions">
                 <button className="iroom-btn-talk" onClick={openChat}>
                   대화하기
@@ -514,15 +561,17 @@ export default function IroomChat() {
             <a className="iroom-call" href={`tel:${PHONE.replace(/-/g, '')}`} aria-label="전화 걸기">
               전화
             </a>
+            {/* 축소 — 대화는 그대로 남고 아바타만 남긴다(다시 누르면 이어서 이야기할 수 있다) */}
             <button
               className="iroom-close"
               onClick={() => {
-                relayNow(); // 접수한 손님의 이어진 대화를 닫는 시점에 보고
+                relayNow(); // 접수한 손님의 이어진 대화를 접는 시점에 보고
                 setOpen(false);
               }}
-              aria-label="대화창 닫기"
+              aria-label="대화창 접기"
+              title="접기 (대화는 그대로 남아요)"
             >
-              ×
+              ⌄
             </button>
           </div>
           <p className="iroom-privacy">대화는 이 기기에만 남아요 · 주민번호·주소는 적지 마세요</p>
