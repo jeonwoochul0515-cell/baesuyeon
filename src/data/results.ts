@@ -32,7 +32,7 @@ export const GRADE_IMPROVEMENTS: GradeImprovement[] = [
     quote: "성균관대 어문계열과 GIST에 동시 합격! 배쌤이 만든 또 하나의 기적",
   },
   {
-    name: "경주고 학생",
+    name: "경주고",
     grade: "고등부",
     school: "경주고",
     before: "40점",
