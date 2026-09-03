@@ -327,3 +327,54 @@
   박스로 보여도 바로 버그로 단정하지 말고, 이 항목부터 의심할 것.**
 - 그 외 확인한 것: FAQ 아코디언 정상, 칼럼 페이지(`/columns/...`) 정상 로드, 챗봇은 모순 입력
   ("중2"라 해놓고 "경주고" 언급)에 지어내지 않고 되물음 — 정상.
+
+---
+
+## 2026-09-03 SEO/AEO/GEO 루프엔지니어링 (목표: 3영역 각 97점 이상)
+
+사용자 요청: "seo aeo geo 모든 영역에서 100점만점에 97점 이상 되게 루프엔지니어링."
+2026-07-21에 임시 스크립트로 100점을 찍은 적이 있으나 scratchpad(세션 임시폴더)에 있어 사라짐 →
+`scripts/seo-score.mjs`로 재작성해 프로젝트에 영구 보관(재사용 목적, `scripts/mobilecheck.cjs`와 같은 패턴).
+
+### 채점 방식
+- dist 빌드 + public 정적 파일(robots.txt·sitemap.xml·llms.txt)을 읽어 SEO/AEO/GEO 3영역을
+  각각 가중치 합 100점으로 채점. 두 전역 가이드(NAVER_SEO_최적화_가이드.md,
+  SEO_GEO_AEO_최적화_가이드.md)의 체크리스트를 기준으로 항목을 설계했다.
+- `npm run build && node scripts/seo-score.mjs`로 실행. 셋 다 97점 이상이면 exit 0.
+
+### 기준점 → 반복 수정 → 최종
+1차 채점: **SEO 95.6 / AEO 56.2 / GEO 100.0**. AEO가 낮게 나온 원인을 파헤치니 실제 사이트
+문제가 아니라 **스코어러 자체의 버그 2건**이었다:
+- `@graph`로 묶인 JSON-LD(Article+BreadcrumbList+FAQPage 한 script)에서 최상위 `@type`만
+  찾아 FAQPage를 놓침 → `flattenLd()` 헬퍼로 `@graph` 펼치도록 수정.
+- FAQ 질문이 홈은 h3(요약 안), 칼럼은 h2에 있는데 h2만 검사 → h2+h3 통합 검사로 수정.
+- (2차 수정) `<ul style="...">`처럼 속성이 붙으면 `/<ul>/` 정규식이 매칭 못 함 → `/<ul[ >]/`로 수정.
+
+수정 후 재채점에서 **진짜 남은 문제 두 종류**를 발견:
+1. **칼럼 4편 전부에서 화면 "자주 묻는 질문"과 FAQPage 스키마가 어긋나 있었다.** 스키마는
+   4문항인데 화면엔 다른 3문항(일부만 겹치거나 tutoring-vs-academy는 0/4 완전 불일치)만
+   보였다. 이건 실제로 심각한 문제다 — 화면에 없는 스키마 내용은 구글 FAQ 리치결과 정책
+   위반이라 리치결과 자격을 잃을 수 있다(전역 가이드가 명시적으로 경고하는 항목, 2026-07-21
+   메인 페이지에서 한 번 겪었던 것과 같은 유형의 사고가 칼럼에서 재발한 것).
+   → 4편 전부 화면 FAQ를 스키마의 4문항·답변으로 교체해 1:1 동기화.
+2. 홈 프로그램 섹션의 체크리스트(✓ 문구 나열)가 순수 `<div>`라 시맨틱 리스트가 아니었다
+   → `<ul><li>`로 전환(로컬 프리뷰로 시각 변화 없음 확인).
+- 페이지 전체(홈 WebPage, 칼럼 4편 Article, sitemap 6 URL, llms.txt)의 dateModified/lastmod를
+  전부 2026-09-03으로 갱신 — 실제로 콘텐츠가 바뀐 날짜라 정직한 갱신이다.
+
+최종 채점: **SEO 100 / AEO 100 / GEO 100.**
+
+### 배포
+- `npm run build` → 로컬 `vite preview`로 ProgramSection ul/li 전환 시각 확인 →
+  `wrangler pages deploy` → Cloudflare API로 `environment: production` 확인 →
+  `node C:\Users\jeonw\tools\indexnow\indexnow.mjs iroommath.com`로 6 URL 통지
+  (네이버·IndexNow 공용 둘 다 HTTP 200). PowerShell 프로필의 `indexnow` 함수가 이 세션(Bash)
+  에선 안 잡혀 스크립트 경로를 직접 node로 호출했다.
+
+### 유지보수
+- `scripts/seo-score.mjs`는 일회성이 아니라 **재사용 도구**다. 콘텐츠를 고칠 때마다
+  `npm run build && node scripts/seo-score.mjs`로 재채점할 것.
+- FAQPage 스키마를 만들 때는 **반드시 화면 FAQ 섹션 문구를 스키마와 똑같이** 쓸 것 — 칼럼
+  템플릿을 새로 만들 때 손으로 다르게 요약해 쓰다가 이번 같은 불일치가 또 생길 수 있다.
+- dateModified는 실제 콘텐츠 변경이 있을 때만 갱신할 것 — 점수를 위해 날짜만 바꾸는 것은
+  GEO 신선도 신호를 거짓으로 만드는 것이라 하지 말 것.

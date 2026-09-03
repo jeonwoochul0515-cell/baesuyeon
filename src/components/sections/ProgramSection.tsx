@@ -46,14 +46,14 @@ export default function ProgramSection({ scrollTo }: ProgramSectionProps) {
                   </div>
                 )}
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <ul style={{ display: 'flex', flexDirection: 'column', gap: 10, listStyle: 'none', margin: 0, padding: 0 }}>
                   {p.details.map((d, j) => (
-                    <div key={j} style={{ display: 'flex', gap: 10, fontSize: 14, color: '#555', lineHeight: 1.6 }}>
+                    <li key={j} style={{ display: 'flex', gap: 10, fontSize: 14, color: '#555', lineHeight: 1.6 }}>
                       <span style={{ color: p.color, flexShrink: 0, marginTop: 2 }}>✓</span>
                       <span>{d}</span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
 
                 {p.schedule && (
                   <div style={{

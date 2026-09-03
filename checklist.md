@@ -115,3 +115,20 @@
 - [ ] 원장님께 "테스트 문자 2통은 시험 발송이었다" 안내 (2026-09-02 00:41·00:43 발송분)
 - [ ] 칼럼 페이지(/columns/*)에도 이룸쌤 붙일지 — 지금은 홈에만 있다(별도 바닐라 JS 위젯 필요)
 - [x] 학점나비 프로모 모달이 첫 화면을 덮어 이룸쌤과 겹친다 → **2026-09-03 모달 완전 제거로 해결**(사용자 선택). 상세는 context-notes.md 참조
+
+---
+
+## 2026-09-03 SEO/AEO/GEO 루프엔지니어링 (목표 3영역 각 97점↑)
+
+- [x] `scripts/seo-score.mjs` 신규 작성 — dist+public을 읽어 SEO/AEO/GEO 3영역 100점 만점 자동 채점
+- [x] 기준점 측정: SEO 95.6 / AEO 56.2(스코어러 버그로 저평가, 실제는 더 높음) / GEO 100.0
+- [x] 스코어러 버그 수정: `@graph`로 묶인 FAQPage/Article 인식 못 하던 것, `<ul style=...>`처럼 속성 붙은 리스트 태그 인식 못 하던 것
+- [x] 칼럼 4편의 "자주 묻는 질문"(화면)이 FAQPage 스키마와 어긋나 있던 것을 스키마 4문항 기준으로 전부 재정렬 (구글 FAQ 리치결과 정책 위반 소지 해소)
+- [x] 홈 프로그램 섹션 체크리스트를 순수 div → `<ul><li>` 시맨틱 마크업으로 전환 (시각적 변화 없음, 로컬 프리뷰로 확인)
+- [x] 신선도 갱신: 홈 WebPage dateModified, 칼럼 4편 Article dateModified, sitemap.xml lastmod 6건, llms.txt 최종 업데이트 → 전부 2026-09-03
+- [x] 최종 채점: **SEO 100 / AEO 100 / GEO 100** (npm run build → node scripts/seo-score.mjs)
+- [x] 배포(production 확인) + IndexNow 통지(6 URL, 네이버·공용 둘 다 200)
+
+### 유지보수
+- `scripts/seo-score.mjs`는 재사용 가능한 도구다. 앞으로 콘텐츠를 바꿀 때마다 `npm run build && node scripts/seo-score.mjs`로 재채점할 것.
+- 칼럼 dateModified가 오늘로 갱신됐으므로, 다음에 실제로 문구를 고칠 때도 반드시 같은 날짜로 갱신할 것(신선도 신호를 거짓으로 만들지 말 것 — 실제 변경이 있을 때만 갱신).
