@@ -8,6 +8,11 @@ export interface ColumnLink {
 
 export const COLUMNS: ColumnLink[] = [
   {
+    href: '/columns/jungdeung-naesin-gichul/',
+    shortLabel: '경주 중학교 수학 내신 기출문제',
+    label: '경주여중·경주중·계림중 수학 내신 기출문제, 어떻게 구해야 할까요?',
+  },
+  {
     href: '/columns/gyeongju-math-academy-guide/',
     shortLabel: '경주 수학학원 고르는 기준 5가지',
     label: '경주 수학학원, 어떻게 골라야 할까? — 학부모 확인 기준 5가지',
