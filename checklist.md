@@ -132,3 +132,18 @@
 ### 유지보수
 - `scripts/seo-score.mjs`는 재사용 가능한 도구다. 앞으로 콘텐츠를 바꿀 때마다 `npm run build && node scripts/seo-score.mjs`로 재채점할 것.
 - 칼럼 dateModified가 오늘로 갱신됐으므로, 다음에 실제로 문구를 고칠 때도 반드시 같은 날짜로 갱신할 것(신선도 신호를 거짓으로 만들지 말 것 — 실제 변경이 있을 때만 갱신).
+
+---
+
+## 2026-09-03 주간 칼럼 자동화 (SEO 지속 성장)
+
+- [x] `scripts/blog-weekly-check.mjs` — SessionStart 훅, 마지막 칼럼 발행 후 7일 지나면 자동 안내
+- [x] `.claude/settings.local.json`에 훅 등록 (프로젝트 로컬, git 추적 안 됨)
+- [x] `scripts/weekly-blog-runbook.md` — 훅이 뜰 때 따라야 할 전체 절차서
+- [x] `src/data/columns.ts` — 칼럼 목록 단일 출처 (Footer.tsx·BlogSection.tsx 리팩터링)
+- [x] 1호 칼럼 발행: "경주여중·경주중·계림중 수학 내신 기출문제" — 실제 검색어 근거, SEO 100/AEO 100/GEO 100
+- [x] 배포 + production 확인 + IndexNow(7 URL) 통지
+
+### 남은 것
+- [ ] 대표님이 다음에 Claude Code를 열면 훅이 바로 뜬다(이미 7일 넘은 칼럼이 있으면) — 정상 동작이니 놀라지 말 것
+- [ ] 완전 무인(세션 없이도 매주 자동) 은 별도 인프라(GitHub Actions 등) 필요, 미착수
