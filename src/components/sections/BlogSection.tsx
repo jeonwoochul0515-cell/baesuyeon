@@ -2,6 +2,7 @@
 import FadeIn from '../common/FadeIn';
 import { BLOG_POSTS } from '../../data/posts';
 import { BLOG_URL } from '../../data/constants';
+import { COLUMNS } from '../../data/columns';
 
 export default function BlogSection() {
   return (
@@ -81,16 +82,16 @@ export default function BlogSection() {
               학원 선택부터 내신 대비까지, 상담 때 자주 받는 질문을 글로 정리했습니다
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {[
-                { href: '/columns/gyeongju-math-academy-guide/', label: '경주 수학학원, 어떻게 골라야 할까? — 학부모 확인 기준 5가지' },
-                { href: '/columns/gyeongju-naesin-math/', label: '경주 고등학교 내신 수학, 어떻게 대비하나? — 학교별 3단계 준비법' },
-                { href: '/columns/gyeongju-math-academy-cost/', label: '경주 수학학원비는 얼마인가요? — 학년별 수강료 총정리' },
-                { href: '/columns/tutoring-vs-academy/', label: '경주에서 수학과외와 수학학원, 어느 쪽이 맞을까?' },
-              ].map((c) => (
+              {COLUMNS.slice(0, 4).map((c) => (
                 <a key={c.href} href={c.href} style={{ fontSize: 15, fontWeight: 600, color: 'var(--primary)', textDecoration: 'none' }}>
                   → {c.label}
                 </a>
               ))}
+              {COLUMNS.length > 4 && (
+                <a href="/columns/" style={{ fontSize: 14, fontWeight: 600, color: 'var(--muted)', textDecoration: 'none' }}>
+                  칼럼 전체 보기 →
+                </a>
+              )}
             </div>
           </div>
         </FadeIn>
