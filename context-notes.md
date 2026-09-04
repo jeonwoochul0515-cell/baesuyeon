@@ -330,6 +330,48 @@
 
 ---
 
+## 2026-09-04 자체 채점 스크립트를 넘어선 추가 점검
+
+사용자 요청: "기타 seo geo aeo 점수를 최고로 끌어 올려줘". `scripts/seo-score.mjs`(자체 제작 기준)는
+이미 100/100/100이라, 그 기준 바깥의 실제 신호들(구글 리치결과 검증기·GSC·성능·링크 무결성)을 점검.
+
+### 시도했지만 막힌 것
+- **PageSpeed Insights**: 웹 UI(pagespeed.web.dev)는 60초 넘게 "분석 실행 중"에서 멈춤(재현
+  안 될 수도 있음, 이 세션 자동화 환경 특성일 가능성). 공식 API(pagespeedonline.googleapis.com)는
+  **키 없이 쓰는 공용 할당량이 이미 소진**(HTTP 429, "Queries per day" 초과) — 이 환경에서 이미
+  다른 용도로 많이 썼을 가능성. **API 키 발급하면 재시도 가능**(Google Cloud Console, 무료 티어
+  있음) — 지금은 안 함.
+- **네이버 서치어드바이저**(searchadvisor.naver.com): 이 세션의 크롬 자동화 안전정책에 막혀
+  접속 자체가 차단됨("This site is not allowed due to safety restrictions"). 대표님이 직접
+  브라우저로 확인해야 함.
+
+### 실제로 발견·수정한 것
+1. **구글 리치결과 테스트**(search.google.com/test/rich-results)로 홈 구조화 데이터를 실제
+   검증 — 유효 항목 9개, 오류 0개였지만 EducationalOrganization과 LocalBusiness 두 블록에
+   `image` 필드 누락(선택 항목이지만 채우면 완전) 발견 → `index.html` 두 블록에
+   `"image": "https://iroommath.com/og-image.jpg"` 추가.
+2. **캐시 헤더** — 빌드 해시가 파일명에 붙는 `/assets/*`(JS·CSS)가 4시간(`max-age=14400`)만
+   캐시되고 있었음. 해시 파일은 내용이 바뀌면 파일명도 바뀌므로 영구 캐시해도 안전 →
+   `public/_headers` 신설, `/assets/*`는 `max-age=31536000, immutable`, 수동 교체될 수 있는
+   미디어(webp/jpg/png/mp4/webm)는 `max-age=604800, must-revalidate`로 분리. 배포 후 실제
+   헤더 반영 확인.
+3. **GSC 색인 현황 점검** — 색인 6/미색인 3, 미색인 사유는 전부 정상(리디렉션 페이지 2 +
+   표준 태그가 있는 대체 페이지 1) — 실제 문제 아님. 알림함의 "새로운 이유로 색인 안 됨"
+   메시지(2026-07-28)도 같은 두 사유였음, 확인만 하면 되는 것.
+4. **신규 칼럼(jungdeung-naesin-gichul) 색인 생성 요청** — GSC "URL 검사"에서 직접 요청,
+   "색인 생성 요청됨" 확인. (IndexNow는 구글에 안 감 — 빙·네이버·얀덱스 전용이라는 걸
+   다시 확인. 구글은 이 수동 요청이나 자연 크롤이 유일한 경로.)
+5. **사이트 전체 링크·이미지 무결성 검사** — 홈+칼럼6+privacy 전 페이지의 내부 href/src
+   22개를 curl로 전수 확인, 전부 200. favicon·manifest.json·robots.txt·sitemap.xml·og-image도
+   전부 200.
+
+### 결론
+자체 채점 기준(100/100/100)을 넘어선 범위에서 실제로 고칠 것은 2건(image 필드, 캐시 헤더)뿐이었고
+둘 다 수정·배포·검증 완료. 나머지는 전부 이미 정상이었거나(GSC, 링크 무결성) 이 세션 환경의
+제약으로 확인만 못 한 것(PSI 할당량, 네이버 서치어드바이저 접속 차단) — 사이트 결함이 아님.
+
+---
+
 ## 2026-09-03 SEO/AEO/GEO 루프엔지니어링 (목표: 3영역 각 97점 이상)
 
 사용자 요청: "seo aeo geo 모든 영역에서 100점만점에 97점 이상 되게 루프엔지니어링."
