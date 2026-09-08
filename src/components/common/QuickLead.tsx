@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { PHONE } from '../../data/constants';
 import { getAttr } from '../../lib/entry';
 import { saveFailedLead } from '../../lib/leadOutbox';
+import { reportConsultConversion } from '../../lib/naverConversion';
 
 type Status = 'idle' | 'sending' | 'ok' | 'err';
 
@@ -64,6 +65,7 @@ export default function QuickLead({
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      reportConsultConversion(); // 접수 성공이 확인된 뒤에만 전환으로 센다
       setStatus('ok');
       onDone?.(name, cleanPhone);
     } catch (err) {

@@ -3,6 +3,7 @@ import FadeIn from '../common/FadeIn';
 import { PHONE, ADDRESS } from '../../data/constants';
 import { getAttr } from '../../lib/entry';
 import { saveFailedLead } from '../../lib/leadOutbox';
+import { reportConsultConversion } from '../../lib/naverConversion';
 
 export default function ContactSection() {
   const [formData, setFormData] = useState({ name: '', phone: '', grade: '', message: '' });
@@ -45,6 +46,7 @@ export default function ContactSection() {
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      reportConsultConversion(); // 접수 성공이 확인된 뒤에만 전환으로 센다
       setFormSent(true);
     } catch (err) {
       // 서버·회선 문제는 기기에 보관했다가 다음 방문 때 자동으로 다시 보낸다.

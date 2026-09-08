@@ -12,6 +12,8 @@ export interface PendingLead {
   tries: number;
 }
 
+import { reportConsultConversion } from './naverConversion';
+
 const KEY = 'iroom:outbox';
 const MAX_ITEMS = 5;
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -65,6 +67,7 @@ export async function flushFailedLeads(): Promise<number> {
         }),
       });
       if (res.ok) {
+        reportConsultConversion(); // 재전송으로 뒤늦게 접수된 것도 전환 1건이다
         sent++;
         continue;
       }
