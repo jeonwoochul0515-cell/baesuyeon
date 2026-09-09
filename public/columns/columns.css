@@ -84,6 +84,16 @@ th { background: var(--bg-soft); color: var(--ink); font-weight: 700; white-spac
 }
 .cta a.btn:hover { background: var(--primary-soft); text-decoration: none; }
 
+/* 전화가 어려운 시간대·조용히 남기고 싶은 학부모를 위한 두 번째 길 — 홈 상담 폼으로 보낸다.
+   광고 랜딩이 칼럼이라 이 버튼이 없으면 온라인 접수 경로가 없어진다(전환 집계도 폼에서만 잡힌다). */
+.cta a.btn + a.btn { margin-left: 10px; }
+.cta a.btn.btn-form { background: #fff; color: var(--primary); }
+.cta a.btn.btn-form:hover { background: rgba(255,255,255,0.88); }
+@media (max-width: 520px) {
+  .cta a.btn { display: block; margin: 0 0 10px; }
+  .cta a.btn + a.btn { margin-left: 0; }
+}
+
 .related { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--line); }
 .related h2 { margin-top: 0; font-size: 18px; }
 .related ul { list-style: none; margin: 0; }
