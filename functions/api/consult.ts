@@ -13,6 +13,23 @@ import type { SmsEnv } from './_sms'
 interface Env extends SmsEnv {
   AI?: { run(model: string, options: Record<string, unknown>): Promise<unknown> }
   ANTHROPIC_API_KEY?: string
+  TALLY_TOKEN?: string // 중앙접수함 /api/tally 열쇠 — 접수 '건수'만 보낸다(손님 정보 없음)
+}
+
+// 중앙접수함(청송law 운영) 일일 보고용 건수 알림. 손님 정보는 보내지 않는다 — 학부모 정보는 원장님 문자로만 간다.
+// 실패해도 접수 결과에는 영향이 없다(보고 숫자 하나가 빠질 뿐).
+async function tally(env: Env): Promise<void> {
+  if (!env.TALLY_TOKEN) return
+  try {
+    await fetch('https://ha-jung-woo.com/api/tally', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-tally-token': env.TALLY_TOKEN },
+      body: JSON.stringify({ site: '아이룸수학', kind: 'consult' }),
+      signal: AbortSignal.timeout(5000),
+    })
+  } catch {
+    /* 보고 숫자만 빠진다 */
+  }
 }
 
 // 베스트에포트 IP 레이트리밋(아이솔레이트별 인메모리)
@@ -179,6 +196,7 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   if (!sent.ok) {
     return json({ ok: false, error: 'delivery_failed', reason: sent.reason }, 502)
   }
+  ctx.waitUntil(tally(env))
   return json({ ok: true, notified: true })
 }
 
