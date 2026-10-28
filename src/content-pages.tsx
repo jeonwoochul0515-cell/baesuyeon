@@ -2,6 +2,10 @@ import { createRoot } from 'react-dom/client';
 import { useLayoutEffect } from 'react';
 import AnimatedContent from './components/motion/AnimatedContent';
 import './styles/content-pages.css';
+import { watchContactClicks } from './lib/naverConversion';
+
+// 칼럼의 전화·카톡 누름도 광고 전환으로 센다(홈과 같은 함수)
+watchContactClicks();
 
 const ROOT_ID = 'content-pages-root';
 

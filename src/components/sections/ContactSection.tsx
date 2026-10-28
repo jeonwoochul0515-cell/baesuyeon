@@ -18,7 +18,8 @@ export default function ContactSection() {
   const handleSubmit = async () => {
     if (sending) return;
     const name = formData.name.trim();
-    const phone = formData.phone.replace(/[^0-9]/g, '');
+    // 자동완성이 "+82 10-…"로 채우면 821012345678이 된다 — 국내 번호로 바꿔 검사·전송한다
+    const phone = formData.phone.replace(/[^0-9]/g, '').replace(/^82(?=1)/, '0');
     if (name.length < 2) {
       setErrMsg('학생 이름을 입력해 주세요.');
       return;
@@ -166,6 +167,9 @@ export default function ContactSection() {
                 />
                 <input
                   className="input-field"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   placeholder="연락처 (010-0000-0000)"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -304,15 +308,27 @@ export default function ContactSection() {
               <div className="eyebrow" style={{ textTransform: 'none', letterSpacing: '0.04em', marginBottom: 18 }}>
                 경주시 황성동
               </div>
-              <a
-                href="https://maps.google.com/?q=%EA%B2%BD%EC%A3%BC%EC%8B%9C+%EC%9A%A9%EB%8B%B4%EB%A1%9C+104%EB%B2%88%EA%B8%B8+29-2"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cta-btn"
-                style={{ padding: '12px 24px', fontSize: 11.5 }}
-              >
-                Google 지도에서 보기
-              </a>
+              {/* 경주 학부모는 네이버 지도를 주로 쓴다 — 플레이스(2027170145)를 먼저 둔다(2026-10-28 QA) */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                <a
+                  href="https://map.naver.com/p/entry/place/2027170145"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cta-btn"
+                  style={{ padding: '12px 24px', fontSize: 11.5 }}
+                >
+                  네이버 지도에서 보기
+                </a>
+                <a
+                  href="https://maps.google.com/?q=%EA%B2%BD%EC%A3%BC%EC%8B%9C+%EC%9A%A9%EB%8B%B4%EB%A1%9C+104%EB%B2%88%EA%B8%B8+29-2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cta-btn"
+                  style={{ padding: '12px 24px', fontSize: 11.5 }}
+                >
+                  Google 지도
+                </a>
+              </div>
             </div>
           </div>
 

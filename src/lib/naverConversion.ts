@@ -7,6 +7,7 @@
 interface NaverWcs {
   cnv: (type: string, value: string) => string;
   inflow: (domain?: string) => void;
+  trans?: (conv: { type: string }) => void;
 }
 
 declare global {
@@ -39,4 +40,29 @@ export function reportConsultConversion(): void {
   } catch {
     /* 전환 보고 실패가 상담 접수를 방해해서는 안 된다 */
   }
+}
+
+// 전화·카톡 누름 — 학부모는 대개 전화를 걸어 양식 접수만 세면 광고 성적이 0으로 보인다(2026-10-28 QA).
+// 신 스크립트 wcs.trans의 사용자정의 1·2번(call·inquiry는 광고보고서에 안 나옴 — 청송law 사이트와 같은 방식).
+const CONTACT_TYPES = { call: 'custom001', kakao: 'custom002' } as const;
+
+/** 사이트 전체의 전화·카톡 링크 누름을 전환으로 보낸다. 여러 번 불러도 한 번만 건다. */
+export function watchContactClicks(): void {
+  if (typeof window === 'undefined' || (window as { __iroomContactWatch?: boolean }).__iroomContactWatch) return;
+  (window as { __iroomContactWatch?: boolean }).__iroomContactWatch = true;
+  document.addEventListener(
+    'click',
+    (e) => {
+      const a = (e.target as Element | null)?.closest?.('a[href]');
+      const href = a?.getAttribute('href') || '';
+      const kind = href.startsWith('tel:') ? 'call' : /open\.kakao\.com|pf\.kakao\.com/.test(href) ? 'kakao' : null;
+      if (!kind) return;
+      try {
+        window.wcs?.trans?.({ type: CONTACT_TYPES[kind] });
+      } catch {
+        /* 광고 집계 실패가 전화 걸기를 막으면 안 된다 */
+      }
+    },
+    true,
+  );
 }

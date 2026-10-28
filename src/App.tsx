@@ -15,6 +15,7 @@ import InstagramSection from './components/sections/InstagramSection';
 import FAQSection from './components/sections/FAQSection';
 import ContactSection from './components/sections/ContactSection';
 import IroomChat from './components/common/IroomChat';
+import { watchContactClicks } from './lib/naverConversion';
 
 export default function App() {
   const [activeNav, setActiveNav] = useState('home');
@@ -31,6 +32,32 @@ export default function App() {
   // 프리렌더된 HTML/자바스크립트가 죽은 브라우저에서는 본문이 그냥 보인다.
   useEffect(() => {
     document.documentElement.classList.add('js');
+  }, []);
+
+  useEffect(() => {
+    watchContactClicks();
+  }, []);
+
+  // 칼럼의 "상담 신청하기"(/#contact)로 오면 양식에 정확히 내려 준다.
+  // 그리스 시퀀스·이미지가 뒤늦게 자라 처음 맞춘 위치가 6화면쯤 위로 밀렸다(2026-10-28 QA 실측).
+  // 페이지 높이가 바뀔 때마다 다시 맞추고, 손님이 직접 화면을 움직이거나 6초가 지나면 멈춘다.
+  useEffect(() => {
+    if (window.location.hash !== '#contact') return;
+    // html의 scroll-behavior:smooth를 따르면 긴 거리를 미끄러지는 사이 또 자라 되풀이된다 — 즉시 이동
+    const go = () => document.getElementById('contact')?.scrollIntoView({ behavior: 'instant' });
+    const ro = new ResizeObserver(go);
+    // 손님 조작 신호 — pointerdown은 스크롤바 끌기·메뉴 클릭(데스크톱)까지 잡는다
+    const signals = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    const stop = () => {
+      ro.disconnect();
+      clearTimeout(timer);
+      signals.forEach((t) => window.removeEventListener(t, stop));
+    };
+    ro.observe(document.body);
+    signals.forEach((t) => window.addEventListener(t, stop, { passive: true }));
+    const timer = window.setTimeout(stop, 6000);
+    go();
+    return stop;
   }, []);
 
   useEffect(() => {
@@ -182,14 +209,18 @@ export default function App() {
         </button>
         <a
           href={`tel:${PHONE.replace(/-/g, '')}`}
+          // 가장 많이 쓰는 연락 수단이라 손가락으로 누르기 쉬운 크기(44px 이상)로 둔다(2026-10-28 QA — 전엔 28×19px)
           style={{
             fontFamily: 'var(--mono)',
-            color: 'rgba(242,241,237,0.8)',
+            color: '#F2F1ED',
             fontSize: 12.5,
             letterSpacing: '0.06em',
             textDecoration: 'none',
-            borderBottom: '1px solid rgba(242,241,237,0.28)',
-            paddingBottom: 2,
+            border: '1px solid rgba(242,241,237,0.55)',
+            padding: '13px 18px',
+            minHeight: 44,
+            display: 'inline-flex',
+            alignItems: 'center',
           }}
         >
           전화

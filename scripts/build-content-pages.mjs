@@ -50,6 +50,15 @@ const cssTag =
 const scriptTag =
   '<script type="module" src="/content-assets/content-pages.js" data-iroom-content-assets="content-pages-js"></script>';
 
+const contactBar = [
+  '<div class="col-contact-spacer" aria-hidden="true"></div>',
+  '<nav class="col-contact-bar" data-iroom-contact-bar aria-label="상담 연락">',
+  '<a class="ccb-call" href="tel:010-4812-6947">전화 상담</a>',
+  '<a class="ccb-kakao" href="https://open.kakao.com/o/pnVVYrki" target="_blank" rel="noopener noreferrer">카카오톡</a>',
+  '<a class="ccb-form" href="/#contact">상담 신청</a>',
+  '</nav>',
+].join('');
+
 contentPages.forEach((relativePath) => {
   const filePath = resolve(distRoot, relativePath);
   if (!existsSync(filePath)) {
@@ -63,6 +72,16 @@ contentPages.forEach((relativePath) => {
       throw new Error(`</head> 삽입 지점이 없습니다: ${filePath}`);
     }
     html = `${html.slice(0, headClose)}  ${cssTag}\n${html.slice(headClose)}`;
+  }
+
+  // 칼럼은 광고 손님 대부분이 들어오는 화면인데 본문 5화면 동안 연락 수단이 안 보였다(2026-10-28 QA).
+  // 홈처럼 아래에 따라오는 상담 막대를 원문 HTML에 넣는다(자바스크립트 없이도 보인다). 처리방침에는 안 넣는다.
+  if (relativePath.startsWith('columns/') && !html.includes('data-iroom-contact-bar')) {
+    const bodyClose = html.lastIndexOf('</body>');
+    if (bodyClose < 0) {
+      throw new Error(`</body> 삽입 지점이 없습니다: ${filePath}`);
+    }
+    html = `${html.slice(0, bodyClose)}  ${contactBar}\n${html.slice(bodyClose)}`;
   }
 
   if (!html.includes('data-iroom-content-assets="content-pages-js"')) {

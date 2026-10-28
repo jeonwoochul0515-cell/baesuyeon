@@ -370,3 +370,37 @@ th {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 칼럼 아래 따라오는 상담 막대 — 광고 손님이 읽다가 바로 연락하게(2026-10-28 QA). 버튼은 44px 이상. */
+.col-contact-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--content-ink);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.18);
+}
+.col-contact-bar a {
+  flex: 1;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.col-contact-bar .ccb-call { background: var(--content-bronze); color: #fff; flex: 1.3; }
+.col-contact-bar .ccb-kakao { background: #fee500; color: #3c1e1e; }
+.col-contact-bar .ccb-form { background: transparent; color: #f2f1ed; border: 1px solid rgba(242, 241, 237, 0.5); }
+/* 막대가 푸터 끝(교습비 줄)을 가리지 않게 빈 간격을 둔다 — :has()를 모르는 옛 브라우저도 되게 별도 요소로 */
+.col-contact-spacer { height: 80px; }
+@media (min-width: 900px) {
+  .col-contact-bar { left: auto; right: 24px; bottom: 24px; width: 420px; border-radius: 10px; }
+  .col-contact-spacer { height: 116px; }
+}
