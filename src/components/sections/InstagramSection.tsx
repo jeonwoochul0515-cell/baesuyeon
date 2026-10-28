@@ -1,6 +1,6 @@
-// 인스타그램 지정 게시물 3개를 공식 임베드로 노출하는 섹션
+// 인스타그램 공식 임베드 3건 — 그라디언트 버튼을 걷어내고 괘선 조판에 맞춘다.
 import { useEffect } from 'react';
-import FadeIn from '../common/FadeIn';
+import Reveal from '../motion/Reveal';
 import { INSTAGRAM_PERMALINKS, INSTAGRAM_PROFILE } from '../../data/instagram';
 
 type InstgrmWindow = Window & { instgrm?: { Embeds: { process: () => void } } };
@@ -22,21 +22,52 @@ export default function InstagramSection() {
   }, []);
 
   return (
-    <section id="instagram" style={{ padding: '88px 0', background: 'var(--bg-soft)' }}>
-      <div className="container" style={{ maxWidth: 1100, margin: '0 auto', padding: '0 32px' }}>
-        <FadeIn>
-          <div style={{ textAlign: 'center', marginBottom: 40 }}>
-            <span className="section-label">INSTAGRAM</span>
-            <h2 className="section-title" style={{ fontFamily: "'Nanum Myeongjo', serif", fontSize: 36, fontWeight: 800, letterSpacing: -0.5 }}>
-              인스타그램
+    <section
+      id="instagram"
+      style={{
+        padding: 'clamp(72px, 10vw, 120px) 0',
+        borderTop: '1px solid var(--rule)',
+      }}
+    >
+      <div
+        className="container"
+        style={{ maxWidth: 1240, margin: '0 auto', padding: '0 clamp(20px, 5vw, 72px)' }}
+      >
+        <Reveal>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'baseline',
+              gap: 20,
+              flexWrap: 'wrap',
+              marginBottom: 36,
+              paddingBottom: 18,
+              borderBottom: '1px solid var(--ink)',
+            }}
+          >
+            <h2 className="section-title" style={{ fontSize: 'clamp(22px, 2.8vw, 32px)' }}>
+              <span className="kr">교실의 하루</span>
             </h2>
-            <p style={{ fontSize: 16, color: 'var(--text)', marginTop: 12 }}>이룸수학의 일상과 수업 소식을 전해드립니다</p>
+            <a
+              href={INSTAGRAM_PROFILE}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="eyebrow link-arrow"
+            >
+              @iroom_math →
+            </a>
           </div>
-        </FadeIn>
+        </Reveal>
 
         <div
           className="insta-grid"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20, justifyItems: 'center' }}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 20,
+            justifyItems: 'center',
+          }}
         >
           {INSTAGRAM_PERMALINKS.map((url) => (
             <blockquote
@@ -45,37 +76,33 @@ export default function InstagramSection() {
               data-instgrm-permalink={url}
               data-instgrm-version="14"
               style={{
-                background: '#fff',
+                background: 'var(--card)',
                 border: '1px solid var(--line)',
-                borderRadius: 12,
+                borderRadius: 0,
                 margin: 0,
                 maxWidth: 340,
                 width: '100%',
                 minWidth: 'auto',
-                boxShadow: 'var(--shadow)',
               }}
             >
-              <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: 'block', padding: 20, color: 'var(--primary)', textDecoration: 'none', fontWeight: 600 }}>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'block',
+                  padding: 20,
+                  color: 'var(--ink)',
+                  textDecoration: 'none',
+                  fontFamily: 'var(--mono)',
+                  fontSize: 12,
+                  letterSpacing: '0.08em',
+                }}
+              >
                 인스타그램에서 보기
               </a>
             </blockquote>
           ))}
-        </div>
-
-        <div style={{ textAlign: 'center', marginTop: 40 }}>
-          <a
-            href={INSTAGRAM_PROFILE}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              padding: '14px 32px', borderRadius: 10,
-              background: 'linear-gradient(135deg, #F58529, #DD2A7B, #8134AF, #515BD4)',
-              color: 'white', fontSize: 15, fontWeight: 700, textDecoration: 'none',
-            }}
-          >
-            인스타그램 팔로우 @iroom_math
-          </a>
         </div>
       </div>
     </section>

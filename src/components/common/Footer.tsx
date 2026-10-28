@@ -9,20 +9,21 @@ interface FooterProps {
 
 export default function Footer({ scrollTo }: FooterProps) {
   return (
-    <footer style={{
-      background: 'var(--ink)', color: 'rgba(255,255,255,0.55)',
-      padding: '48px 32px',
+    <footer className="press" style={{
+      color: 'rgba(242,241,237,0.55)',
+      padding: 'clamp(56px, 8vw, 88px) clamp(20px, 5vw, 72px) 48px',
+      borderTop: '1px solid var(--press-line)',
     }}>
-      <div style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 32 }}>
+      <div style={{ maxWidth: 1240, margin: '0 auto', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 40 }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-            <img src="/icons/icon-192x192.png" alt="이룸수학 로고" style={{
-              width: 36, height: 36, borderRadius: 10,
-              objectFit: 'contain',
-            }} />
-            <span style={{ fontSize: 16, fontWeight: 700, color: 'rgba(255,255,255,0.8)' }}>이룸수학</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 20 }}>
+            <span style={{
+              fontFamily: 'var(--serif-kr)', fontSize: 21, fontWeight: 600,
+              color: 'var(--bg)', letterSpacing: '-0.03em',
+            }}>이룸수학</span>
+            <span className="eyebrow">경주 황성동</span>
           </div>
-          <div style={{ fontSize: 13, lineHeight: 2 }}>
+          <div style={{ fontSize: 13, lineHeight: 2.1, color: 'rgba(242,241,237,0.52)' }}>
             {ADDRESS}<br />
             {PHONE}<br />
             월·수·목·금·토·일 운영 (화요일 휴무)<br />
@@ -32,9 +33,11 @@ export default function Footer({ scrollTo }: FooterProps) {
           </div>
           <a
             href="/privacy/"
+            className="eyebrow"
             style={{
-              display: 'inline-block', marginTop: 14, fontSize: 13,
-              color: 'rgba(255,255,255,0.75)', textDecoration: 'underline',
+              display: 'inline-block', marginTop: 18,
+              color: 'rgba(242,241,237,0.7)', textDecoration: 'none',
+              borderBottom: '1px solid rgba(242,241,237,0.3)', paddingBottom: 3,
             }}
           >
             개인정보처리방침
@@ -42,7 +45,7 @@ export default function Footer({ scrollTo }: FooterProps) {
         </div>
 
         <div>
-          <div style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.7)', marginBottom: 12 }}>바로가기</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'rgba(242,241,237,0.75)', marginBottom: 12 }}>바로가기</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
             {SECTIONS.map((s) => (
               <button
@@ -50,13 +53,13 @@ export default function Footer({ scrollTo }: FooterProps) {
                 onClick={() => scrollTo(s.id)}
                 style={{
                   background: 'none', border: 'none',
-                  color: 'rgba(255,255,255,0.4)', cursor: 'pointer',
+                  color: 'rgba(242,241,237,0.45)', cursor: 'pointer',
                   textAlign: 'left', padding: 0, fontSize: 13,
                   fontFamily: 'inherit',
                   transition: 'color 0.2s',
                 }}
-                onMouseEnter={(e) => ((e.target as HTMLElement).style.color = 'rgba(255,255,255,0.8)')}
-                onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'rgba(255,255,255,0.4)')}
+                onMouseEnter={(e) => ((e.target as HTMLElement).style.color = 'rgba(242,241,237,0.9)')}
+                onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'rgba(242,241,237,0.45)')}
               >
                 {s.label}
               </button>
@@ -65,7 +68,7 @@ export default function Footer({ scrollTo }: FooterProps) {
         </div>
 
         <div>
-          <div style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.7)', marginBottom: 12 }}>수학 칼럼</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'rgba(242,241,237,0.75)', marginBottom: 12 }}>수학 칼럼</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
             {[
               ...COLUMNS.slice(0, 4).map((c) => ({ href: c.href, label: c.shortLabel })),
@@ -74,9 +77,9 @@ export default function Footer({ scrollTo }: FooterProps) {
               <a
                 key={c.href}
                 href={c.href}
-                style={{ color: 'rgba(255,255,255,0.4)', textDecoration: 'none', transition: 'color 0.2s' }}
-                onMouseEnter={(e) => ((e.target as HTMLElement).style.color = 'rgba(255,255,255,0.8)')}
-                onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'rgba(255,255,255,0.4)')}
+                style={{ color: 'rgba(242,241,237,0.45)', textDecoration: 'none', transition: 'color 0.2s' }}
+                onMouseEnter={(e) => ((e.target as HTMLElement).style.color = 'rgba(242,241,237,0.9)')}
+                onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'rgba(242,241,237,0.45)')}
               >
                 {c.label}
               </a>
@@ -85,15 +88,15 @@ export default function Footer({ scrollTo }: FooterProps) {
         </div>
 
         <div>
-          <div style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.7)', marginBottom: 12 }}>블로그</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'rgba(242,241,237,0.75)', marginBottom: 12 }}>블로그</div>
           <div style={{ fontSize: 13 }}>
             <a
               href={BLOG_URL}
               target="_blank"
               rel="noreferrer"
-              style={{ color: 'rgba(255,255,255,0.4)', textDecoration: 'none', transition: 'color 0.2s' }}
-              onMouseEnter={(e) => ((e.target as HTMLElement).style.color = '#9DBBE8')}
-              onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'rgba(255,255,255,0.4)')}
+              style={{ color: 'rgba(242,241,237,0.45)', textDecoration: 'none', transition: 'color 0.2s' }}
+              onMouseEnter={(e) => ((e.target as HTMLElement).style.color = '#C79A52')}
+              onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'rgba(242,241,237,0.45)')}
             >
               네이버 블로그 →
             </a>
@@ -108,15 +111,15 @@ export default function Footer({ scrollTo }: FooterProps) {
         {SEO_TAGS.map((tag, i) => (
           <span key={i} style={{
             fontSize: 11, padding: '3px 10px', borderRadius: 20,
-            background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.35)',
+            background: 'rgba(242,241,237,0.07)', color: 'rgba(242,241,237,0.38)',
           }}>#{tag}</span>
         ))}
       </div>
 
       <div style={{
         maxWidth: 1000, margin: '32px auto 0',
-        paddingTop: 24, borderTop: '1px solid rgba(255,255,255,0.06)',
-        fontSize: 12, textAlign: 'center', color: 'rgba(255,255,255,0.25)',
+        paddingTop: 24, borderTop: '1px solid rgba(242,241,237,0.07)',
+        fontSize: 12, textAlign: 'center', color: 'rgba(242,241,237,0.3)',
       }}>
         © 2026 이룸수학. All rights reserved.
       </div>

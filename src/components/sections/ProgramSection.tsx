@@ -1,5 +1,7 @@
-
-import FadeIn from '../common/FadeIn';
+// 프로그램 — 색색의 카드 대신 번호가 붙은 조판. 가격은 숫자 그대로 크게 둔다.
+import Reveal from '../motion/Reveal';
+import MaskText from '../motion/MaskText';
+import Magnetic from '../motion/Magnetic';
 import { PROGRAMS } from '../../data/programs';
 
 interface ProgramSectionProps {
@@ -8,90 +10,165 @@ interface ProgramSectionProps {
 
 export default function ProgramSection({ scrollTo }: ProgramSectionProps) {
   return (
-    <section id="program" style={{ padding: '88px 0', background: 'var(--bg-soft)' }}>
-      <div className="container" style={{ maxWidth: 1100, margin: '0 auto', padding: '0 32px' }}>
-        <FadeIn>
-          <div style={{ textAlign: 'center', marginBottom: 56 }}>
-            <span className="section-label">PROGRAM</span>
-            <h2 className="section-title" style={{ fontFamily: "'Nanum Myeongjo', serif", fontSize: 36, fontWeight: 800, letterSpacing: -0.5 }}>
-              학년별 맞춤 프로그램
-            </h2>
-            <p style={{ fontSize: 16, color: '#888', marginTop: 12 }}>학생의 수학적 역량에 맞춰서 반을 배정합니다</p>
-          </div>
-        </FadeIn>
+    <section
+      id="program"
+      style={{
+        padding: 'clamp(88px, 12vw, 144px) 0',
+        background: 'var(--bg-soft)',
+        borderTop: '1px solid var(--rule)',
+      }}
+    >
+      <div
+        className="container"
+        style={{ maxWidth: 1240, margin: '0 auto', padding: '0 clamp(20px, 5vw, 72px)' }}
+      >
+        <Reveal>
+          <div className="eyebrow">Ch. 7 — 학년별 과정</div>
+        </Reveal>
 
-        <div className="program-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            gap: 32,
+            flexWrap: 'wrap',
+            marginTop: 24,
+            marginBottom: 56,
+          }}
+        >
+          <MaskText
+            className="section-title"
+            style={{ fontSize: 'clamp(30px, 4.2vw, 56px)' }}
+            lines={[
+              <span className="kr" key="1">수준에 맞는 자리에</span>,
+              <span className="kr" key="2">앉히는 일부터</span>,
+            ]}
+          />
+          <Reveal delay={0.1}>
+            <p className="lede" style={{ maxWidth: 380, fontSize: 15.5 }}>
+              학년이 아니라 수학적 역량으로 반을 배정합니다. 상담에서 현재 위치를 먼저
+              확인한 뒤 과정을 정합니다.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="program-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
           {PROGRAMS.map((p, i) => (
-            <FadeIn key={i} delay={0.1 * i}>
-              <div className="program-card" style={{ height: '100%' }}>
-                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: p.color, borderRadius: '16px 16px 0 0' }} />
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, marginTop: 8 }}>
-                  <h3 style={{ fontSize: 22, fontWeight: 800, fontFamily: "'Nanum Myeongjo', serif", color: 'var(--ink)' }}>{p.grade}</h3>
-                  <span style={{
-                    fontSize: 12, fontWeight: 700, padding: '4px 12px',
-                    background: p.color + '15', color: p.color,
-                    borderRadius: 20,
-                  }}>{p.badge}</span>
+            <Reveal key={p.grade} delay={0.08 * i}>
+              <article className="program-card" style={{ height: '100%' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    marginBottom: 20,
+                  }}
+                >
+                  <span className="eyebrow">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="eyebrow" style={{ color: 'var(--gold)' }}>{p.badge}</span>
                 </div>
-                <p style={{ fontSize: 15, color: '#888', marginBottom: 20, fontWeight: 500 }}>{p.desc}</p>
+
+                <h3
+                  style={{
+                    fontFamily: 'var(--serif-kr)',
+                    fontSize: 26,
+                    fontWeight: 600,
+                    color: 'var(--ink)',
+                    letterSpacing: '-0.04em',
+                    marginBottom: 8,
+                  }}
+                >
+                  {p.grade}
+                </h3>
+                <p style={{ fontSize: 14.5, color: 'var(--muted)', marginBottom: 24 }}>{p.desc}</p>
 
                 {p.price && (
-                  <div style={{
-                    display: 'inline-block', marginBottom: 16,
-                    padding: '6px 14px', borderRadius: 10,
-                    background: p.color + '10', color: p.color,
-                    fontSize: 15, fontWeight: 800,
-                  }}>
+                  <div
+                    style={{
+                      fontFamily: 'var(--serif)',
+                      fontSize: 32,
+                      fontWeight: 300,
+                      color: 'var(--ink)',
+                      letterSpacing: '-0.02em',
+                      paddingBottom: 20,
+                      marginBottom: 20,
+                      borderBottom: '1px solid var(--rule)',
+                    }}
+                  >
                     {p.price}
                   </div>
                 )}
 
-                <ul style={{ display: 'flex', flexDirection: 'column', gap: 10, listStyle: 'none', margin: 0, padding: 0 }}>
+                <ul style={{ display: 'flex', flexDirection: 'column', gap: 11, listStyle: 'none', margin: 0, padding: 0 }}>
                   {p.details.map((d, j) => (
-                    <li key={j} style={{ display: 'flex', gap: 10, fontSize: 14, color: '#555', lineHeight: 1.6 }}>
-                      <span style={{ color: p.color, flexShrink: 0, marginTop: 2 }}>✓</span>
+                    <li
+                      key={j}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '18px 1fr',
+                        fontSize: 14.5,
+                        color: 'var(--text)',
+                        lineHeight: 1.7,
+                      }}
+                    >
+                      <span style={{ color: 'var(--gold)', fontSize: 11 }}>✳</span>
                       <span>{d}</span>
                     </li>
                   ))}
                 </ul>
 
                 {p.schedule && (
-                  <div style={{
-                    marginTop: 20, padding: '12px 16px',
-                    background: 'var(--bg-soft)', borderRadius: 10,
-                    fontSize: 13, color: 'var(--text)',
-                  }}>
-                    수업 시간 · {p.schedule}
+                  <div
+                    style={{
+                      marginTop: 22,
+                      paddingTop: 14,
+                      borderTop: '1px solid var(--rule)',
+                      fontFamily: 'var(--mono)',
+                      fontSize: 11.5,
+                      letterSpacing: '0.06em',
+                      color: 'var(--muted)',
+                    }}
+                  >
+                    {p.schedule}
                   </div>
                 )}
-              </div>
-            </FadeIn>
+              </article>
+            </Reveal>
           ))}
         </div>
 
-        {/* CTA after programs */}
-        <FadeIn delay={0.3}>
-          <div style={{
-            marginTop: 40, textAlign: 'center',
-            padding: '36px 24px',
-            background: '#fff',
-            borderRadius: 16,
-            border: '1px solid var(--line)',
-          }}>
-            <div style={{ fontSize: 15, color: 'var(--text)', marginBottom: 6 }}>
-              어떤 프로그램이 우리 아이에게 맞을지 궁금하시다면
-            </div>
-            <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--ink)', marginBottom: 20, fontFamily: "'Nanum Myeongjo', serif" }}>
-              무료 상담으로 맞춤 안내를 받아보세요
-            </div>
-            <button className="cta-btn" onClick={() => scrollTo('contact')} style={{ fontSize: 15, padding: '14px 32px' }}>
-              프로그램 상담 신청
-            </button>
-            <div style={{ marginTop: 12, fontSize: 12.5, color: 'var(--muted)' }}>
-              반당 최대 5명 소규모로 운영합니다
-            </div>
+        <Reveal delay={0.2}>
+          <div
+            style={{
+              marginTop: 48,
+              paddingTop: 32,
+              borderTop: '1px solid var(--rule)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 24,
+              flexWrap: 'wrap',
+            }}
+          >
+            <p
+              style={{
+                fontFamily: 'var(--serif-kr)',
+                fontSize: 'clamp(18px, 2.2vw, 24px)',
+                color: 'var(--ink)',
+                letterSpacing: '-0.03em',
+                lineHeight: 1.6,
+              }}
+            >
+              어떤 과정이 맞을지는 상담에서 정확히 알려드립니다
+            </p>
+            <Magnetic>
+              <button className="cta-btn" onClick={() => scrollTo('contact')}>
+                프로그램 상담
+              </button>
+            </Magnetic>
           </div>
-        </FadeIn>
+        </Reveal>
       </div>
     </section>
   );

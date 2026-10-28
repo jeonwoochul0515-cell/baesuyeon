@@ -1,5 +1,7 @@
-
-import FadeIn from '../common/FadeIn';
+// 성과 — 색 카드 대신 표 조판. 숫자는 세리프로 크게, 나머지는 조용하게.
+import Reveal from '../motion/Reveal';
+import MaskText from '../motion/MaskText';
+import Magnetic from '../motion/Magnetic';
 import { GRADE_IMPROVEMENTS, UNIVERSITY_RESULTS, TESTIMONIALS } from '../../data/results';
 
 interface ResultsSectionProps {
@@ -8,209 +10,279 @@ interface ResultsSectionProps {
 
 export default function ResultsSection({ scrollTo }: ResultsSectionProps) {
   return (
-    <section id="results" style={{ padding: '88px 0', background: 'var(--bg-soft)' }}>
-      <div className="container" style={{ maxWidth: 1100, margin: '0 auto', padding: '0 32px' }}>
-        <FadeIn>
-          <div style={{ textAlign: 'center', marginBottom: 56 }}>
-            <span className="section-label">RESULTS</span>
-            <h2 className="section-title" style={{ fontFamily: "'Nanum Myeongjo', serif", fontSize: 36, fontWeight: 800, letterSpacing: -0.5 }}>
-              우리 학생들의 이야기
-            </h2>
-            <p style={{ fontSize: 16, color: '#888', marginTop: 12 }}>꾸준한 노력이 만들어낸 결과입니다</p>
-          </div>
-        </FadeIn>
+    <section
+      id="results"
+      style={{
+        padding: 'clamp(88px, 12vw, 144px) 0',
+        background: 'var(--bg-soft)',
+        borderTop: '1px solid var(--rule)',
+      }}
+    >
+      <div
+        className="container"
+        style={{ maxWidth: 1240, margin: '0 auto', padding: '0 clamp(20px, 5vw, 72px)' }}
+      >
+        <Reveal>
+          <div className="eyebrow">Ch. 9 — 남은 결과</div>
+        </Reveal>
 
-        {/* Grade Improvement Cases */}
-        <FadeIn delay={0.1}>
-          <div style={{ marginBottom: 48 }}>
-            <div style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: 20, fontWeight: 800, fontFamily: "'Nanum Myeongjo', serif", color: 'var(--ink)' }}>성적 상승 사례</h3>
-            </div>
+        <MaskText
+          className="section-title"
+          style={{ fontSize: 'clamp(30px, 4.2vw, 56px)', marginTop: 24, marginBottom: 56 }}
+          lines={[
+            <span className="kr" key="1">7.2도의 차이가</span>,
+            <span className="kr" key="2">어디까지 갔는지</span>,
+          ]}
+        />
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
-              {GRADE_IMPROVEMENTS.map((s, i) => (
-                <FadeIn key={i} delay={0.08 * i}>
+        {/* 성적 상승 */}
+        <Reveal>
+          <div className="eyebrow" style={{ marginBottom: 4 }}>성적 상승 사례</div>
+        </Reveal>
+        <div style={{ borderTop: '1px solid var(--ink)', marginTop: 14 }}>
+          {GRADE_IMPROVEMENTS.map((s, i) => (
+            <Reveal key={`${s.name}-${i}`} delay={0.05 * i}>
+              <article
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'minmax(0, 220px) minmax(0, 1fr)',
+                  gap: 'clamp(16px, 3vw, 48px)',
+                  padding: '30px 0',
+                  borderBottom: '1px solid var(--rule)',
+                  alignItems: 'start',
+                }}
+                className="result-row"
+              >
+                <div>
                   <div
                     style={{
-                      background: 'white',
-                      borderRadius: 20,
-                      padding: '28px 24px',
-                      border: '1px solid rgba(0,0,0,0.04)',
-                      boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-                      transition: 'all 0.3s ease',
-                      cursor: 'default',
-                      position: 'relative',
-                      overflow: 'hidden',
+                      fontFamily: 'var(--serif-kr)',
+                      fontSize: 18,
+                      fontWeight: 600,
+                      color: 'var(--ink)',
+                      letterSpacing: '-0.03em',
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(0,0,0,0.07)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(0,0,0,0.03)'; }}
                   >
-                    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: s.color }} />
-
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
-                      <div>
-                        <div style={{ fontSize: 17, fontWeight: 800, color: '#1a1a2e' }}>{s.name} 학생</div>
-                        <div style={{ fontSize: 13, color: '#999', marginTop: 4 }}>{s.school} · {s.grade}</div>
-                      </div>
-                      <div style={{
-                        padding: '4px 12px',
-                        background: s.color + '12',
-                        color: s.color,
-                        borderRadius: 20,
-                        fontSize: 12, fontWeight: 700,
-                      }}>
-                        {s.period}
-                      </div>
-                    </div>
-
-                    <div style={{
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16,
-                      padding: '18px 0',
-                      background: '#FAFAF7',
-                      borderRadius: 14,
-                      marginBottom: 18,
-                    }}>
-                      <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 12, color: '#aaa', marginBottom: 4, fontWeight: 600 }}>BEFORE</div>
-                        <div style={{ fontSize: 28, fontWeight: 900, color: '#ccc' }}>{s.before}</div>
-                      </div>
-                      <div style={{ fontSize: 24, color: s.color, fontWeight: 700, display: 'flex', alignItems: 'center' }}>→</div>
-                      <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: 12, color: '#aaa', marginBottom: 4, fontWeight: 600 }}>AFTER</div>
-                        <div style={{ fontSize: 28, fontWeight: 900, color: s.color }}>{s.after}</div>
-                      </div>
-                    </div>
-
-                    <div style={{
-                      fontSize: 14, color: '#666', lineHeight: 1.7,
-                      fontStyle: 'italic',
-                      padding: '12px 16px',
-                      background: '#FAFAF7',
-                      borderRadius: 12,
-                      borderLeft: `3px solid ${s.color}30`,
-                    }}>
-                      "{s.quote}"
-                    </div>
+                    {s.name} 학생
                   </div>
-                </FadeIn>
-              ))}
-            </div>
-          </div>
-        </FadeIn>
-
-        {/* University Admission Cases */}
-        <FadeIn delay={0.2}>
-          <div>
-            <div style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: 20, fontWeight: 800, fontFamily: "'Nanum Myeongjo', serif", color: 'var(--ink)' }}>대학 합격 사례</h3>
-            </div>
-
-            <div style={{
-              background: 'var(--primary-dark)',
-              borderRadius: 20, padding: '40px 32px',
-            }}>
-              <div>
-                <div style={{ textAlign: 'center', marginBottom: 32 }}>
-                  <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.4)', fontWeight: 600, letterSpacing: 2, marginBottom: 8 }}>2026 수시 합격 현황</div>
-                  <div style={{ fontSize: 24, fontWeight: 800, color: 'white', fontFamily: "'Nanum Myeongjo', serif" }}>
-                    이룸수학에서 꿈을 이룬 학생들
+                  <div className="eyebrow" style={{ marginTop: 7 }}>
+                    {s.school} · {s.grade} · {s.period}
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                  {UNIVERSITY_RESULTS.map((u, i) => (
-                    <div
-                      key={i}
+                <div>
+                  {/* 전·후는 숫자가 아니라 문장이다 — 한 줄로 흐르게 둔다 */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'baseline',
+                      gap: 14,
+                      flexWrap: 'wrap',
+                      marginBottom: 12,
+                    }}
+                  >
+                    <span
                       style={{
-                        background: 'rgba(255,255,255,0.05)',
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        borderRadius: 16,
-                        padding: '22px 20px',
-                        backdropFilter: 'blur(10px)',
-                        transition: 'all 0.3s',
+                        fontFamily: 'var(--serif-kr)',
+                        fontSize: 16,
+                        color: 'var(--muted)',
+                        letterSpacing: '-0.02em',
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; e.currentTarget.style.borderColor = u.color + '40'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; }}
                     >
-                      <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', fontWeight: 700, marginBottom: 6 }}>{u.type}</div>
-                      <div style={{ fontSize: 16, fontWeight: 800, color: 'white', marginBottom: 4 }}>{u.univ}</div>
-                      <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>{u.dept}</div>
-                      <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', marginTop: 8 }}>{u.name} 학생</div>
-                    </div>
-                  ))}
+                      {s.before}
+                    </span>
+                    <span style={{ color: 'var(--gold)', fontSize: 13 }}>→</span>
+                    <span
+                      style={{
+                        fontFamily: 'var(--serif-kr)',
+                        fontSize: 'clamp(22px, 2.4vw, 30px)',
+                        fontWeight: 600,
+                        color: 'var(--ink)',
+                        letterSpacing: '-0.04em',
+                        lineHeight: 1.3,
+                      }}
+                    >
+                      {s.after}
+                    </span>
+                  </div>
+
+                  <p
+                    style={{
+                      fontSize: 15,
+                      color: 'var(--text)',
+                      lineHeight: 1.8,
+                      fontFamily: 'var(--serif-kr)',
+                    }}
+                  >
+                    “{s.quote}”
+                  </p>
                 </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
 
-                <div style={{
-                  textAlign: 'center', marginTop: 32,
-                  fontSize: 13, color: 'rgba(255,255,255,0.25)', lineHeight: 1.6,
-                }}>
-                  ※ 개인정보 보호를 위해 이름은 익명 처리하였습니다<br />
-                  ※ 실제 학생·학부모 동의 하에 게재된 사례입니다
-                </div>
-              </div>
+        {/* 대학 합격 — 어두운 무대로 한 번 눌러 준다 */}
+        <Reveal delay={0.1}>
+          <div
+            className="press"
+            style={{
+              marginTop: 'clamp(56px, 8vw, 96px)',
+              padding: 'clamp(36px, 5vw, 64px)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                gap: 20,
+                flexWrap: 'wrap',
+                marginBottom: 36,
+              }}
+            >
+              <h3
+                className="display"
+                style={{ fontSize: 'clamp(22px, 2.6vw, 32px)' }}
+              >
+                <span className="kr">이룸수학에서 이룬 합격</span>
+              </h3>
+              <span className="eyebrow">2026 수시 기준</span>
             </div>
-          </div>
-        </FadeIn>
 
-        {/* Testimonials */}
-        <FadeIn delay={0.3}>
-          <div style={{ marginTop: 48 }}>
-            <div style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: 20, fontWeight: 800, fontFamily: "'Nanum Myeongjo', serif", color: 'var(--ink)' }}>학부모 후기</h3>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
-              {TESTIMONIALS.map((t, i) => (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                borderTop: '1px solid var(--press-line)',
+              }}
+            >
+              {UNIVERSITY_RESULTS.map((u, i) => (
                 <div
-                  key={i}
+                  key={`${u.univ}-${i}`}
                   style={{
-                    background: 'white',
-                    borderRadius: 20,
-                    padding: '28px 24px',
-                    border: '1px solid rgba(0,0,0,0.04)',
-                    boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
+                    padding: '24px 22px 26px',
+                    borderRight: '1px solid var(--press-line)',
+                    borderBottom: '1px solid var(--press-line)',
                   }}
                 >
-                  <div style={{ fontSize: 15, marginBottom: 14, letterSpacing: 2, color: 'var(--gold)' }}>
-                    {'★'.repeat(t.stars)}
+                  <div className="eyebrow" style={{ color: 'var(--gold)', marginBottom: 12 }}>
+                    {u.type}
                   </div>
-                  <p style={{ fontSize: 15, color: 'var(--text)', lineHeight: 1.8, marginBottom: 16 }}>
-                    "{t.text}"
-                  </p>
-                  <div style={{
-                    fontSize: 13, color: 'var(--muted)', fontWeight: 600,
-                    paddingTop: 14,
-                    borderTop: '1px solid var(--line)',
-                  }}>
-                    — {t.parent}
+                  <div
+                    style={{
+                      fontFamily: 'var(--serif-kr)',
+                      fontSize: 19,
+                      fontWeight: 600,
+                      color: 'var(--bg)',
+                      letterSpacing: '-0.03em',
+                      marginBottom: 5,
+                    }}
+                  >
+                    {u.univ}
                   </div>
+                  <div style={{ fontSize: 14, color: 'rgba(242,241,237,0.55)' }}>{u.dept}</div>
+                  <div className="eyebrow" style={{ marginTop: 12 }}>{u.name} 학생</div>
                 </div>
               ))}
             </div>
-          </div>
-        </FadeIn>
 
-        {/* CTA after testimonials */}
-        <FadeIn delay={0.4}>
-          <div style={{
-            marginTop: 48, textAlign: 'center',
-            padding: '44px 24px',
-            background: 'var(--primary-dark)',
-            borderRadius: 20,
-          }}>
-            <div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: 'white', marginBottom: 10, fontFamily: "'Nanum Myeongjo', serif" }}>
-                다음 성공 이야기의 주인공은<br />우리 아이가 될 수 있습니다
-              </div>
-              <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', marginBottom: 24 }}>
-                서울대·의대 합격생을 배출한 검증된 시스템으로 시작하세요
-              </div>
-              <button className="cta-btn" onClick={() => scrollTo('contact')} style={{ fontSize: 16, padding: '15px 38px', background: '#fff', color: 'var(--primary-dark)', boxShadow: 'none' }}>
+            <p
+              style={{
+                marginTop: 24,
+                fontSize: 12.5,
+                lineHeight: 1.8,
+                color: 'rgba(242,241,237,0.35)',
+              }}
+            >
+              개인정보 보호를 위해 이름은 익명 처리했습니다. 실제 학생·학부모 동의 하에
+              게재된 사례입니다.
+            </p>
+          </div>
+        </Reveal>
+
+        {/* 학부모 후기 */}
+        <div style={{ marginTop: 'clamp(56px, 8vw, 96px)' }}>
+          <Reveal>
+            <div className="eyebrow" style={{ marginBottom: 14 }}>학부모 후기</div>
+          </Reveal>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gap: 0,
+              borderTop: '1px solid var(--ink)',
+            }}
+          >
+            {TESTIMONIALS.map((t, i) => (
+              <Reveal key={i} delay={0.06 * i}>
+                <figure
+                  style={{
+                    margin: 0,
+                    padding: '28px 26px 30px 0',
+                    height: '100%',
+                  }}
+                >
+                  <div
+                    style={{
+                      color: 'var(--gold)',
+                      fontSize: 11,
+                      letterSpacing: 3,
+                      marginBottom: 16,
+                    }}
+                  >
+                    {'★'.repeat(t.stars)}
+                  </div>
+                  <blockquote
+                    style={{
+                      fontFamily: 'var(--serif-kr)',
+                      fontSize: 15.5,
+                      color: 'var(--ink)',
+                      lineHeight: 1.85,
+                      margin: 0,
+                      letterSpacing: '-0.02em',
+                    }}
+                  >
+                    “{t.text}”
+                  </blockquote>
+                  <figcaption
+                    className="eyebrow"
+                    style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--rule)' }}
+                  >
+                    {t.parent}
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
+        <Reveal delay={0.12}>
+          <div
+            style={{
+              marginTop: 'clamp(48px, 7vw, 80px)',
+              paddingTop: 32,
+              borderTop: '1px solid var(--rule)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 24,
+              flexWrap: 'wrap',
+            }}
+          >
+            <p
+              className="section-title"
+              style={{ fontSize: 'clamp(20px, 2.6vw, 30px)' }}
+            >
+              <span className="kr">다음 줄에 올라갈 이름은 아직 비어 있습니다</span>
+            </p>
+            <Magnetic>
+              <button className="cta-btn" onClick={() => scrollTo('contact')}>
                 무료 상담 신청
               </button>
-            </div>
+            </Magnetic>
           </div>
-        </FadeIn>
+        </Reveal>
       </div>
     </section>
   );

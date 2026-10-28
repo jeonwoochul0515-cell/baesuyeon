@@ -1,100 +1,107 @@
-// 네이버 블로그 최신 글 3건을 카드로 노출하는 소식 섹션
-import FadeIn from '../common/FadeIn';
+// 소식 — 카드 그림자 대신 괘선 목록. 제목이 주인공이고 나머지는 뒤로 물러난다.
+import Reveal from '../motion/Reveal';
+import MaskText from '../motion/MaskText';
 import { BLOG_POSTS } from '../../data/posts';
 import { BLOG_URL } from '../../data/constants';
 import { COLUMNS } from '../../data/columns';
 
 export default function BlogSection() {
   return (
-    <section id="blog" style={{ padding: '88px 0' }}>
-      <div className="container" style={{ maxWidth: 1100, margin: '0 auto', padding: '0 32px' }}>
-        <FadeIn>
-          <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span className="section-label">BLOG</span>
-            <h2 className="section-title" style={{ fontFamily: "'Nanum Myeongjo', serif", fontSize: 36, fontWeight: 800, letterSpacing: -0.5 }}>
-              최신 블로그 글
-            </h2>
-            <p style={{ fontSize: 16, color: '#888', marginTop: 12 }}>경주 황성동 이룸수학의 학습법·내신 분석 칼럼을 확인하세요</p>
-          </div>
-        </FadeIn>
+    <section
+      id="blog"
+      style={{
+        padding: 'clamp(88px, 12vw, 144px) 0',
+        background: 'var(--bg-soft)',
+        borderTop: '1px solid var(--rule)',
+      }}
+    >
+      <div
+        className="container"
+        style={{ maxWidth: 1240, margin: '0 auto', padding: '0 clamp(20px, 5vw, 72px)' }}
+      >
+        <Reveal>
+          <div className="eyebrow">부록 — 기록</div>
+        </Reveal>
 
-        <div className="blog-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
-          {BLOG_POSTS.map((post, i) => (
-            <FadeIn key={i} delay={0.08 * i}>
-              <a
-                href={post.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'flex', flexDirection: 'column', height: '100%',
-                  background: 'white', borderRadius: 18,
-                  border: '1px solid var(--line)',
-                  boxShadow: 'var(--shadow)',
-                  padding: '26px 24px', textDecoration: 'none',
-                  transition: 'transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = 'var(--shadow-hover)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'var(--shadow)'; }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                  <span style={{
-                    fontSize: 12, fontWeight: 700, color: 'var(--primary)',
-                    background: 'var(--bg-tint)', borderRadius: 6, padding: '4px 12px',
-                  }}>{post.category}</span>
-                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>{post.date}</span>
-                </div>
-                <h3 style={{
-                  fontSize: 18, fontWeight: 800, color: 'var(--ink)',
-                  lineHeight: 1.45, marginBottom: 12,
-                }}>{post.title}</h3>
-                <p style={{ fontSize: 14, color: 'var(--text)', lineHeight: 1.7, flex: 1, margin: 0 }}>{post.excerpt}</p>
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--primary)', marginTop: 18 }}>블로그에서 읽기 →</span>
-              </a>
-            </FadeIn>
-          ))}
-        </div>
-
-        <div style={{ textAlign: 'center', marginTop: 40 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            gap: 24,
+            flexWrap: 'wrap',
+            marginTop: 22,
+            marginBottom: 44,
+          }}
+        >
+          <MaskText
+            className="section-title"
+            style={{ fontSize: 'clamp(28px, 3.6vw, 46px)' }}
+            lines={[<span className="kr" key="1">수업 밖에서 쓴 글</span>]}
+          />
           <a
             href={BLOG_URL}
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              padding: '14px 32px', borderRadius: 40,
-              background: '#03C75A', color: 'white',
-              fontSize: 15, fontWeight: 700, textDecoration: 'none',
-            }}
+            className="eyebrow link-arrow"
           >
-            네이버 블로그 전체 글 보기 →
+            네이버 블로그 전체 →
           </a>
         </div>
 
-        <FadeIn>
-          <div style={{
-            marginTop: 56, background: 'var(--bg-tint, #F4F7FB)', borderRadius: 18,
-            padding: '30px 32px',
-          }}>
-            <h3 style={{ fontSize: 18, fontWeight: 800, color: 'var(--ink)', marginBottom: 6 }}>
-              학부모를 위한 수학 칼럼
-            </h3>
-            <p style={{ fontSize: 14, color: '#888', marginBottom: 18 }}>
-              학원 선택부터 내신 대비까지, 상담 때 자주 받는 질문을 글로 정리했습니다
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ borderTop: '1px solid var(--ink)' }}>
+          {BLOG_POSTS.map((post, i) => (
+            <Reveal key={post.url ?? i} delay={0.05 * i}>
+              <a
+                href={post.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="post-row"
+              >
+                <span className="eyebrow">{post.date}</span>
+                <div>
+                  <h3>{post.title}</h3>
+                  <p>{post.excerpt}</p>
+                </div>
+                <span className="eyebrow post-cat">{post.category}</span>
+              </a>
+            </Reveal>
+          ))}
+        </div>
+
+        {/* 칼럼 */}
+        <Reveal delay={0.1}>
+          <div
+            style={{
+              marginTop: 'clamp(48px, 7vw, 80px)',
+              paddingTop: 28,
+              borderTop: '1px solid var(--rule)',
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 260px) minmax(0, 1fr)',
+              gap: 'clamp(20px, 4vw, 56px)',
+            }}
+            className="about-grid"
+          >
+            <div>
+              <div className="eyebrow" style={{ marginBottom: 10 }}>학부모를 위한 칼럼</div>
+              <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.75 }}>
+                학원 선택부터 내신 대비까지, 상담 때 자주 받는 질문을 글로 정리했습니다.
+              </p>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               {COLUMNS.slice(0, 4).map((c) => (
-                <a key={c.href} href={c.href} style={{ fontSize: 15, fontWeight: 600, color: 'var(--primary)', textDecoration: 'none' }}>
-                  → {c.label}
+                <a key={c.href} href={c.href} className="column-link">
+                  {c.label}
                 </a>
               ))}
               {COLUMNS.length > 4 && (
-                <a href="/columns/" style={{ fontSize: 14, fontWeight: 600, color: 'var(--muted)', textDecoration: 'none' }}>
-                  칼럼 전체 보기 →
+                <a href="/columns/" className="column-link" style={{ color: 'var(--muted)' }}>
+                  칼럼 전체 보기
                 </a>
               )}
             </div>
           </div>
-        </FadeIn>
+        </Reveal>
       </div>
     </section>
   );

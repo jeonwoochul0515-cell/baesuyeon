@@ -1,52 +1,63 @@
-// 화면에 노출되는 FAQ 섹션 (FAQPage JSON-LD와 1:1 정합, 네이티브 details로 프리렌더·접근성 확보)
-import FadeIn from '../common/FadeIn';
+// FAQ — 카드 상자를 버리고 괘선 목록으로. 네이티브 details라 프리렌더·접근성은 그대로.
+import Reveal from '../motion/Reveal';
+import MaskText from '../motion/MaskText';
 import { FAQS } from '../../data/faq';
 
 export default function FAQSection() {
   return (
-    <section id="faq" style={{ padding: '88px 0', background: 'var(--bg-soft)' }}>
-      <div className="container" style={{ maxWidth: 820, margin: '0 auto', padding: '0 32px' }}>
-        <FadeIn>
-          <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <span className="section-label">FAQ</span>
-            <h2 className="section-title" style={{ fontFamily: "'Nanum Myeongjo', serif", fontSize: 36, fontWeight: 800, letterSpacing: -0.5 }}>
-              자주 묻는 질문
-            </h2>
-            <p style={{ fontSize: 16, color: '#888', marginTop: 12 }}>위치·수업료·실적·내신 대비를 한눈에 확인하세요</p>
+    <section
+      id="faq"
+      style={{
+        padding: 'clamp(88px, 12vw, 144px) 0',
+        borderTop: '1px solid var(--rule)',
+      }}
+    >
+      <div
+        className="container"
+        style={{ maxWidth: 1240, margin: '0 auto', padding: '0 clamp(20px, 5vw, 72px)' }}
+      >
+        <div
+          className="about-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.2fr)',
+            gap: 'clamp(24px, 5vw, 72px)',
+            alignItems: 'start',
+          }}
+        >
+          <div>
+            <Reveal>
+              <div className="eyebrow">Ch. 10 — 자주 묻는 질문</div>
+            </Reveal>
+            <MaskText
+              className="section-title"
+              style={{ fontSize: 'clamp(28px, 3.6vw, 46px)', marginTop: 22 }}
+              lines={[
+                <span className="kr" key="1">묻기 전에</span>,
+                <span className="kr" key="2">먼저 적어 둡니다</span>,
+              ]}
+            />
+            <Reveal delay={0.1}>
+              <p className="lede" style={{ marginTop: 20, fontSize: 15.5 }}>
+                위치·수업료·실적·내신 대비까지, 상담 전화에서 가장 많이 받는 질문입니다.
+              </p>
+            </Reveal>
           </div>
-        </FadeIn>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {FAQS.map((item, i) => (
-            <FadeIn key={i} delay={0.06 * i}>
-              <details
-                style={{
-                  background: '#fff',
-                  borderRadius: 12,
-                  border: '1px solid var(--line)',
-                  boxShadow: 'var(--shadow)',
-                  padding: '4px 24px',
-                }}
-              >
-                <summary
-                  style={{
-                    cursor: 'pointer',
-                    listStyle: 'none',
-                    padding: '20px 0',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                  }}
-                >
-                  <span style={{ color: 'var(--primary)', fontWeight: 800, fontSize: 17 }}>Q.</span>
-                  <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--ink)', display: 'inline' }}>{item.q}</h3>
-                </summary>
-                <p style={{ fontSize: 15, color: 'var(--text)', lineHeight: 1.85, padding: '0 0 20px', margin: 0 }}>
-                  {item.a}
-                </p>
-              </details>
-            </FadeIn>
-          ))}
+          <div style={{ borderTop: '1px solid var(--ink)' }}>
+            {FAQS.map((item, i) => (
+              <Reveal key={i} delay={0.04 * i}>
+                <details className="faq-item">
+                  <summary>
+                    <span className="eyebrow faq-no">{String(i + 1).padStart(2, '0')}</span>
+                    <h3>{item.q}</h3>
+                    <span className="faq-mark" aria-hidden="true" />
+                  </summary>
+                  <p>{item.a}</p>
+                </details>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -18,6 +18,16 @@
   pointer-events: auto;
 }
 
+/* 이미지 감상 중에도 상담은 열 수 있게 두되 장면과 이동 버튼은 덜 가린다. */
+.immersive-chat .iroom-avatar {
+  width: 48px;
+  height: 48px;
+  animation: none;
+}
+.immersive-chat .iroom-bubble {
+  display: none;
+}
+
 .iroom-avatar {
   /* 캐릭터는 크게 — 작으면 존재감이 없다 */
   width: 128px;

@@ -1,0 +1,588 @@
+/* 그리스 수학 시퀀스
+ * 자바스크립트가 없거나 화면이 좁으면 문서의 자연스러운 흐름을 우선한다.
+ * .js와 넉넉한 뷰포트에서만 한 장씩 고정하는 연출을 켠다. */
+.greek-seq {
+  /* 5개의 장 + 2단계 피날레. 인라인 값이 없을 때의 기본값이다. */
+  --greek-scroll-phases: 7;
+  position: relative;
+  background: var(--press);
+  color: var(--bg);
+  scroll-margin-top: 88px;
+}
+
+.greek-seq__pin {
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  padding: calc(clamp(76px, 10vh, 112px) + env(safe-area-inset-top, 0px))
+    clamp(20px, 6vw, 96px)
+    calc(112px + env(safe-area-inset-bottom, 0px));
+}
+
+.greek-seq__heading {
+  position: relative;
+  z-index: 3;
+  margin-bottom: clamp(24px, 4vh, 44px);
+}
+.greek-seq__heading-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.greek-seq__count {
+  color: rgba(242, 241, 237, 0.46);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.greek-seq__nav {
+  display: flex;
+  gap: 0;
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(199, 154, 82, 0.55) transparent;
+}
+.greek-seq__nav a {
+  flex: 1 0 120px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--press-line);
+  border-right: 0;
+  color: rgba(242, 241, 237, 0.58);
+  background: transparent;
+  font-family: var(--sans);
+  text-align: left;
+  text-decoration: none;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.greek-seq__nav a:last-child { border-right: 1px solid var(--press-line); }
+.greek-seq__nav a:hover,
+.greek-seq__nav a:focus-visible {
+  background: rgba(242, 241, 237, 0.08);
+  color: var(--bg);
+}
+.greek-seq__nav a.is-active {
+  border-color: var(--gold);
+  background: rgba(199, 154, 82, 0.12);
+  color: var(--bg);
+}
+.greek-seq__nav .ch-no {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.greek-seq__nav .ch-name {
+  display: block;
+  font-family: var(--serif-kr);
+  font-size: 14px;
+  letter-spacing: -0.03em;
+}
+
+.greek-seq__chapters { display: grid; }
+.greek-seq__chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+  min-width: 0;
+  padding: clamp(56px, 9vh, 104px) 0;
+  border-top: 1px solid var(--press-line);
+  scroll-margin-top: 100px;
+}
+
+/* 이미지를 주 시각으로 두고 도형은 작게 겹치는 보조 설명으로 둔다. */
+.greek-seq__visual-track { min-width: 0; }
+.greek-seq__visual {
+  position: relative;
+  width: min(100%, 500px);
+  aspect-ratio: 4 / 3;
+  min-width: 0;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--press-soft);
+  transform-origin: center;
+}
+.greek-seq__visual > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform-origin: center;
+}
+.greek-seq__image-caption {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2;
+  max-width: calc(69% - 16px);
+  padding: 4px 6px;
+  color: rgba(242, 241, 237, 0.78);
+  background: rgba(12, 11, 9, 0.72);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+.greek-seq__diagram {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1;
+  width: min(31%, 148px);
+  aspect-ratio: 1;
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(242, 241, 237, 0.24);
+  background: rgba(12, 11, 9, 0.86);
+}
+.greek-seq__figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: 0 auto;
+}
+.greek-seq__figure svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.greek-seq__figure svg [data-draw] {
+  fill: none;
+  stroke: #F2F1ED;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  /* 정적 HTML와 자연 흐름에서는 도형을 모두 읽을 수 있어야 한다. */
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+}
+.greek-seq__figure svg [data-draw='faint'] { stroke: rgba(242, 241, 237, 0.28); }
+.greek-seq__figure svg [data-draw='gold'] { stroke: #C79A52; }
+.greek-seq__figure svg [data-draw='terracotta'] { stroke: #C2653B; }
+.greek-seq__figure svg text {
+  fill: rgba(242, 241, 237, 0.62);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.greek-seq__copy { min-width: 0; max-width: 540px; }
+.greek-seq__copy .seq-greek {
+  margin-bottom: 18px;
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: clamp(40px, 5vw, 64px);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1;
+}
+.greek-seq__copy h2 {
+  margin-bottom: 22px;
+  color: var(--bg);
+  font-size: clamp(28px, 3.4vw, 44px);
+  white-space: pre-line;
+}
+.greek-seq__copy .lede {
+  margin-bottom: 24px;
+  color: rgba(242, 241, 237, 0.68);
+  font-size: 16px;
+}
+.greek-seq__lesson {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--press-line);
+}
+.greek-seq__lesson-label {
+  flex: none;
+  padding-top: 3px;
+  color: var(--gold);
+}
+.greek-seq__lesson p {
+  color: rgba(242, 241, 237, 0.92);
+  font-family: var(--serif-kr);
+  font-size: 15.5px;
+  line-height: 1.8;
+}
+
+.greek-seq__progress {
+  width: 100%;
+  height: 1px;
+  margin-top: 20px;
+  background: var(--press-line);
+}
+.greek-seq__progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* 카메라는 자바스크립트가 살아 있을 때만 움직인다.
+ * 좌우는 translate로, 상하는 object-position으로 다룬다.
+ * 확대된 이미지는 이미 폭을 꽉 채워 object-position의 x가 듣지 않기 때문이다. */
+.js .greek-seq__visual > img {
+  transform: translate3d(var(--greek-cam-shift, 0%), 0, 0) scale(var(--greek-cam-scale, 1));
+  object-position: 50% var(--greek-cam-tilt, 50%);
+  transition: transform 0.7s var(--ease), object-position 0.7s var(--ease);
+}
+
+/* 충분히 높은 데스크톱에서만 스크롤을 한 장씩 고정한다.
+ * 모션을 줄인 사람에게는 아예 켜지지 않는다 — 자바스크립트의 isStickyViewport()와 같은 조건이다.
+ * 이를 빼면 절대배치만 살아남아 섹션 높이가 0으로 접힌다. */
+@media (min-width: 901px) and (min-height: 850px) and (prefers-reduced-motion: no-preference) {
+  .js .greek-seq {
+    min-height: calc((var(--greek-scroll-phases) + 1) * 100svh);
+  }
+  /* 히어로에서 이어지는 전면 장면. 액자가 아니라 화면 전체가 무대다. */
+  .js .greek-seq__pin {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    height: 100svh;
+    min-height: 620px;
+    overflow: hidden;
+    display: block;
+    padding: 0;
+    isolation: isolate;
+  }
+
+  /* 상단 라벨과 하단 챕터 바를 한 겹으로 띄운다. 히어로의 바와 같은 자리다. */
+  .js .greek-seq__heading {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: 0;
+    pointer-events: none;
+  }
+  .js .greek-seq__heading-top {
+    margin: 0;
+    padding: calc(clamp(72px, 8vh, 96px) + env(safe-area-inset-top, 0px)) clamp(24px, 5vw, 64px) 0;
+    pointer-events: auto;
+  }
+  .js .greek-seq__nav {
+    border-top: 1px solid rgba(255, 255, 255, 0.21);
+    background: rgba(12, 12, 11, 0.4);
+    backdrop-filter: blur(6px);
+    overflow: visible;
+    pointer-events: auto;
+  }
+  .js .greek-seq__nav a {
+    border: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 22px 20px;
+  }
+  .js .greek-seq__nav a:last-child { border-right: 0; }
+  .js .greek-seq__nav a.is-active { background: rgba(199, 154, 82, 0.18); }
+
+  .js .greek-seq__chapters {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .js .greek-seq__chapter {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    gap: 0;
+    padding: 0;
+    border-top: 0;
+    opacity: 0;
+    transform: none;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.75s var(--ease), visibility 0s linear 0.75s;
+  }
+  .js .greek-seq__chapter.is-active {
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  /* 이미지가 화면을 가득 채우고 계속 밀려 들어간다. */
+  .js .greek-seq__visual-track {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+  }
+  .js .greek-seq__visual {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+    background: none;
+  }
+  .js .greek-seq__visual::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(90deg, rgba(10, 10, 8, 0.82), rgba(10, 10, 8, 0.28) 58%, transparent 78%),
+      linear-gradient(0deg, rgba(10, 10, 8, 0.92), transparent 58%, rgba(10, 10, 8, 0.45));
+  }
+  .js .greek-seq__image-caption {
+    left: auto;
+    right: clamp(24px, 5vw, 64px);
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    z-index: 3;
+    max-width: 280px;
+    background: none;
+    font-size: 10px;
+  }
+  .js .greek-seq__diagram {
+    right: clamp(24px, 5vw, 64px);
+    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+    z-index: 3;
+    width: min(20vw, 190px);
+  }
+
+  /* 본문은 히어로 카피와 같은 자리에 얹힌다. */
+  .js .greek-seq__copy {
+    position: absolute;
+    left: clamp(24px, 6vw, 88px);
+    right: auto;
+    bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+    z-index: 3;
+    max-width: min(46vw, 620px);
+    text-shadow: 0 2px 22px rgba(0, 0, 0, 0.55);
+  }
+  .js .greek-seq__copy .lede { color: rgba(246, 242, 232, 0.86); }
+  .js .greek-seq__lesson { border-top-color: rgba(255, 255, 255, 0.24); }
+  /* 한 줄씩 올라올 때 튀지 않게 받아 둔다. */
+  .js .greek-seq__copy > * {
+    transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+  }
+
+  .js .greek-seq__progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+    width: 100%;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .js .greek-seq__chapter.is-active .greek-seq__figure svg [data-draw] {
+    stroke-dasharray: 1;
+  }
+
+  /* 핀이 살아 있을 때만 피날레가 장면 위를 덮는다. */
+  .js .greek-seq__finale {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+/* 좁은 화면은 장면 전체를 고정하지 않고 이미지 트랙만 잠깐 붙잡는다. */
+@media (max-width: 900px), (max-height: 849px) {
+  .greek-seq__nav a { flex-basis: 116px; }
+  .greek-seq__chapter {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 28px;
+    padding-top: 52px;
+    padding-bottom: 64px;
+  }
+  .greek-seq__visual { width: min(100%, 360px); }
+  .greek-seq__copy { max-width: none; }
+  .js .greek-seq__visual > img {
+    object-position: 50% var(--greek-cam-tilt-m, 50%);
+  }
+  .js .greek-seq__figure svg [data-draw] {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 모바일 높이가 충분할 때만 시각을 잠깐 붙잡고, 본문은 트랙 아래로 자연스럽게 흐른다. */
+@media (max-width: 900px) and (min-height: 551px) {
+  .js .greek-seq__visual-track {
+    min-height: 104svh;
+  }
+  /* 사진이 화면 아래까지 닿게 해 붙은 순간의 빈 여백을 없앤다.
+   * px 상한을 두면 태블릿처럼 키 큰 화면에서 사진 밑에 검은 띄가 다시 생긴다. */
+  .js .greek-seq__visual {
+    position: sticky;
+    top: calc(clamp(70px, 10vh, 94px) + env(safe-area-inset-top, 0px));
+    z-index: 1;
+    width: 100%;
+    height: 78svh;
+    aspect-ratio: auto;
+  }
+  .js .greek-seq__visual > img {
+    transform: translate3d(var(--greek-cam-shift-m, 0%), 0, 0) scale(var(--greek-cam-scale-m, 1));
+  }
+}
+
+/* 낮은 화면은 고정과 확대를 끄고 내용만 우선한다. */
+@media (max-height: 550px) {
+  .js .greek-seq__visual,
+  .js .greek-seq__visual > img {
+    transform: none;
+    transition: none;
+  }
+  .js .greek-seq__visual > img { object-position: 50% 50%; }
+}
+
+@media (max-width: 560px) {
+  .greek-seq { scroll-margin-top: 76px; }
+  .greek-seq__pin {
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+  }
+  .greek-seq__heading { margin-bottom: 12px; }
+  .greek-seq__heading-top { margin-bottom: 12px; }
+  .greek-seq__nav a {
+    flex-basis: 104px;
+    min-height: 46px;
+    padding: 9px 11px;
+  }
+  .greek-seq__nav .ch-name { font-size: 13px; }
+  .greek-seq__visual { width: min(100%, 310px); }
+  .greek-seq__diagram { right: 8px; bottom: 8px; width: 36%; }
+  .greek-seq__copy .seq-greek { font-size: 42px; }
+  .greek-seq__copy h2 { font-size: clamp(27px, 8vw, 36px); }
+  .greek-seq__copy .lede { font-size: 15.5px; line-height: 1.8; }
+  .greek-seq__lesson { gap: 10px; }
+  .greek-seq__lesson p { font-size: 15px; }
+}
+
+/* 모션을 줄이면 고정·겹침·선 그리기를 모두 해제하고 다섯 장을 펼친다. */
+@media (prefers-reduced-motion: reduce) {
+  .js .greek-seq { min-height: 0; }
+  .js .greek-seq__pin {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    display: block;
+  }
+  .js .greek-seq__chapters {
+    position: relative;
+    display: grid;
+  }
+  .js .greek-seq__visual-track {
+    min-height: 0 !important;
+  }
+  .js .greek-seq__chapter {
+    position: relative !important;
+    inset: auto;
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+    pointer-events: auto;
+    transition: none !important;
+  }
+  .js .greek-seq__visual {
+    position: relative !important;
+    top: auto;
+    width: min(100%, 500px);
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .js .greek-seq__visual,
+  .js .greek-seq__visual > img {
+    transform: none !important;
+    transition: none !important;
+  }
+  .js .greek-seq__visual > img { object-position: 50% 50%; }
+  .js .greek-seq__figure svg [data-draw] {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .greek-seq__nav a,
+  .greek-seq__progress i { transition: none; }
+}
+/* 피날레 — 다섯 이야기가 하나로 모였다가 새 세계로 열린다.
+ * 기본은 문서 흐름이다. 화면을 덮는 건 핀 고정이 살아 있을 때뿐이다. */
+.greek-seq__finale {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 62svh;
+  padding: 96px 20px;
+  z-index: 3;
+  background: var(--press);
+  overflow: hidden;
+}
+.finale-vortex {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.finale-glyph {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: clamp(36px, 6vw, 64px);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+.finale-reveal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  text-align: center;
+  width: 100%;
+  padding: 0 20px;
+}
+.finale-reveal h2 {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 400;
+}
+.finale-reveal .lede {
+  color: rgba(242, 241, 237, 0.85);
+  font-size: clamp(16px, 2.5vw, 20px);
+  line-height: 1.6;
+}
+
+/* 소용돌이는 고정된 화면이 있어야 읽힌다. 자연 흐름에서는 글만 남긴다. */
+@media (max-width: 900px), (max-height: 849px), (prefers-reduced-motion: reduce) {
+  .finale-vortex { display: none; }
+  .finale-reveal {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+  }
+}

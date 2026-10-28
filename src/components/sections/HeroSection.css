@@ -1,0 +1,45 @@
+.hero-journey { position: relative; height: 210svh; background: #10100e; color: #f6f2e8; }
+.hero-scene { position: sticky; top: 0; height: 100svh; min-height: 580px; overflow: hidden; isolation: isolate; }
+.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; transform-origin: 50% 58%; will-change: transform; }
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,8,.5), transparent 65%), linear-gradient(0deg, rgba(10,10,8,.9), transparent 65%, rgba(10,10,8,.35)); }
+.hero-intro { position: absolute; left: max(6vw, calc((100vw - 1180px)/2)); bottom: 160px; max-width: 700px; z-index: 2; }
+.hero-intro .eyebrow { color: #e4d7bf; margin-bottom: 22px; }
+.hero-intro h1 { color: #f6f2e8; font-size: clamp(42px, 5.4vw, 78px); line-height: 1.16; letter-spacing: -.045em; text-shadow: 0 2px 22px #0006; }
+.hero-intro h1 em { color: #e0bb7d; }
+.hero-brief { margin: 24px 0; font-size: 17px; color: #f1eadc; }
+.hero-entry-actions { display: flex; gap: 24px; align-items: center; }
+.hero-explore { color: #f5eddf; background: transparent; border: 0; border-bottom: 1px solid #cab38c; padding: 12px 0; cursor: pointer; }
+.hero-enter { position: absolute; left: 0; right: 0; bottom: 22%; text-align: center; opacity: 0; pointer-events: none; text-shadow: 0 2px 24px #000; }
+.hero-enter .display { color: #f6f2e8; font-size: clamp(34px, 6vw, 72px); margin-top: 16px; }
+.hero-image-note { position: absolute; right: 24px; bottom: 108px; color: #e8decd; font-size: 11px; }
+.hero-chapters { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid #ffffff35; z-index: 3; background: #0c0c0b65; }
+.hero-chapters button { display: flex; align-items: center; gap: 18px; padding: 26px 20px; border: 0; border-right: 1px solid #ffffff24; background: transparent; color: #f0e7d7; cursor: pointer; font-family: var(--serif-kr); font-size: 16px; }
+.hero-chapters button span { font-family: var(--mono); color: #ddbc84; font-size: 11px; }
+.hero-chapters button:hover, .hero-chapters button:focus-visible { background: #ffffff18; }
+@media(max-width: 700px) {
+  .hero-journey { height: 190svh; }
+  .hero-scene { min-height: 0; }
+  .hero-art { object-position: 50% 50%; }
+  .hero-shade { background: linear-gradient(0deg, #0b0a09f2, #0b0a0930 65%, #0b0a0960); }
+  .hero-intro { left: 24px; right: 24px; bottom: max(120px, 16svh); }
+  .hero-intro .eyebrow { font-size: 10px; letter-spacing: .08em; margin-bottom: 16px; }
+  .hero-intro h1 { font-size: clamp(32px, 8.8vw, 52px); }
+  .hero-brief { font-size: 14px; margin: 18px 0; }
+  .hero-entry-actions { gap: 18px; flex-wrap: wrap; }
+  .hero-entry-actions .cta-btn { padding: 14px 20px; }
+  .hero-explore { font-size: 12px; }
+  .hero-chapters { bottom: 12px; border: 0; padding: 0 18px; gap: 4px; }
+  .hero-chapters button { flex-direction: column; gap: 6px; padding: 12px 0; border: 0; font-size: 9px; white-space: nowrap; letter-spacing: -.04em; }
+  .hero-image-note { right: 18px; bottom: 88px; font-size: 9px; }
+  .hero-enter { bottom: 38%; }
+}
+@media(max-height: 550px) {
+  .hero-journey { height: auto; }
+  .hero-scene { position: relative; height: 640px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .hero-journey { height: auto; }
+  .hero-scene { position: relative; }
+  .hero-art { will-change: auto; }
+  .hero-enter { display: none; }
+}

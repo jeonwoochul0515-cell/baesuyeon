@@ -1,4 +1,4 @@
-
+// 상단 내비 — 어두운 히어로 위에서는 글씨가 밝고, 지면(대리석 배경)으로 넘어가면 먹빛으로 뒤집힌다.
 import { SECTIONS, PHONE } from '../../data/constants';
 
 interface NavbarProps {
@@ -10,46 +10,92 @@ interface NavbarProps {
 }
 
 export default function Navbar({ activeNav, scrollY, menuOpen, setMenuOpen, scrollTo }: NavbarProps) {
+  // 히어로와 그리스 시퀀스는 어두운 무대다. 그 위에 있는 동안은 반전하지 않는다.
+  const onPress = activeNav === 'home' || activeNav === 'greek';
+  const solid = scrollY > 80;
+
   return (
     <nav
       className="nav-fixed"
       style={{
-        background: scrollY > 80 ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.6)',
-        backdropFilter: 'blur(16px)',
-        borderBottom: scrollY > 80 ? '1px solid var(--line)' : '1px solid transparent',
-        padding: scrollY > 80 ? '12px 0' : '18px 0',
+        background: solid
+          ? onPress
+            ? 'rgba(12,11,9,0.72)'
+            : 'rgba(244,241,233,0.82)'
+          : 'transparent',
+        backdropFilter: solid ? 'blur(14px)' : 'none',
+        borderBottom: solid
+          ? `1px solid ${onPress ? 'var(--press-line)' : 'var(--rule)'}`
+          : '1px solid transparent',
+        padding: solid ? '14px 0' : '22px 0',
+        color: onPress ? 'var(--bg)' : 'var(--ink)',
       }}
     >
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <button onClick={() => scrollTo('home')} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <img src="/icons/icon-192x192.png" alt="이룸수학 로고" style={{
-            width: 40, height: 40, borderRadius: 12,
-            objectFit: 'contain',
-          }} />
-          <span style={{
-            fontSize: 18, fontWeight: 800, letterSpacing: -0.5,
-            color: 'var(--ink)',
-          }}>이룸수학</span>
+      <div
+        style={{
+          maxWidth: 1320,
+          margin: '0 auto',
+          padding: '0 clamp(20px, 5vw, 72px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 16,
+        }}
+      >
+        <button
+          onClick={() => scrollTo('home')}
+          style={{
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'baseline',
+            gap: 10,
+            color: 'inherit',
+            padding: 0,
+          }}
+          aria-label="이룸수학 홈으로"
+        >
+          <span
+            style={{
+              fontFamily: 'var(--serif-kr)',
+              fontSize: 19,
+              fontWeight: 600,
+              letterSpacing: '-0.03em',
+            }}
+          >
+            이룸수학
+          </span>
+          <span
+            style={{
+              fontFamily: 'var(--mono)',
+              fontSize: 10,
+              letterSpacing: '0.16em',
+              opacity: 0.5,
+            }}
+          >
+            GYEONGJU
+          </span>
         </button>
 
-        <div className="desktop-nav" style={{ display: 'flex', gap: 4 }}>
-          {SECTIONS.map((s) => (
+        <div className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {SECTIONS.map((s, i) => (
             <button
               key={s.id}
               className="nav-link"
+              data-active={activeNav === s.id}
               onClick={() => scrollTo(s.id)}
-              style={{
-                color: activeNav === s.id ? 'var(--primary)' : '#555',
-                fontWeight: activeNav === s.id ? 700 : 500,
-              }}
             >
+              <span style={{ opacity: 0.5, marginRight: 7 }}>
+                {String(i + 1).padStart(2, '0')}
+              </span>
               {s.label}
             </button>
           ))}
           <a
             href={`tel:${PHONE.replace(/-/g, '')}`}
-            className="cta-btn"
-            style={{ padding: '10px 22px', fontSize: 14, marginLeft: 8 }}
+            className={`cta-btn${onPress ? ' on-press' : ''}`}
+            style={{ padding: '11px 22px', fontSize: 11.5, marginLeft: 14 }}
           >
             상담 전화
           </a>
@@ -58,49 +104,77 @@ export default function Navbar({ activeNav, scrollY, menuOpen, setMenuOpen, scro
         <button
           className="mobile-menu-btn"
           onClick={() => setMenuOpen(!menuOpen)}
+          aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
+          aria-expanded={menuOpen}
           style={{
-            display: 'none', background: 'none', border: 'none',
-            fontSize: 28, cursor: 'pointer', padding: 4,
-            color: 'var(--ink)',
+            display: 'none',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            padding: 4,
+            color: 'inherit',
+            fontFamily: 'var(--mono)',
+            fontSize: 11.5,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
           }}
         >
-          {menuOpen ? '✕' : '☰'}
+          {menuOpen ? 'CLOSE' : 'MENU'}
         </button>
       </div>
 
       {menuOpen && (
-        <div style={{
-          position: 'absolute', top: '100%', left: 0, right: 0,
-          background: 'rgba(255,255,255,0.98)', backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid var(--line)',
-          padding: '16px 32px',
-        }}>
-          {SECTIONS.map((s) => (
+        <div
+          style={{
+            position: 'absolute',
+            top: '100%',
+            left: 0,
+            right: 0,
+            background: 'var(--press)',
+            borderBottom: '1px solid var(--press-line)',
+            padding: '8px clamp(20px, 6vw, 40px) 24px',
+          }}
+        >
+          {SECTIONS.map((s, i) => (
             <button
               key={s.id}
               onClick={() => scrollTo(s.id)}
               style={{
-                display: 'block', width: '100%', textAlign: 'left',
-                padding: '14px 0', border: 'none', background: 'none',
-                fontSize: 16, fontWeight: activeNav === s.id ? 700 : 400,
-                color: activeNav === s.id ? 'var(--primary)' : '#333',
-                cursor: 'pointer', fontFamily: 'inherit',
-                borderBottom: '1px solid var(--line)',
+                display: 'flex',
+                alignItems: 'baseline',
+                gap: 12,
+                width: '100%',
+                textAlign: 'left',
+                padding: '16px 0',
+                border: 'none',
+                borderBottom: '1px solid var(--press-line)',
+                background: 'none',
+                cursor: 'pointer',
+                fontFamily: 'var(--serif-kr)',
+                fontSize: 17,
+                fontWeight: 400,
+                color: activeNav === s.id ? 'var(--gold)' : 'rgba(242,241,237,0.85)',
               }}
             >
+              <span
+                style={{
+                  fontFamily: 'var(--mono)',
+                  fontSize: 10.5,
+                  letterSpacing: '0.16em',
+                  opacity: 0.5,
+                }}
+              >
+                {String(i + 1).padStart(2, '0')}
+              </span>
               {s.label}
             </button>
           ))}
           <a
             href={`tel:${PHONE.replace(/-/g, '')}`}
-            style={{
-              display: 'block', textAlign: 'center', marginTop: 16,
-              padding: '14px', background: 'var(--primary)', color: 'white',
-              borderRadius: 10, fontWeight: 700, fontSize: 16,
-              textDecoration: 'none',
-            }}
+            className="cta-btn on-press"
+            style={{ width: '100%', marginTop: 20 }}
           >
-            상담 전화하기
+            상담 전화 {PHONE}
           </a>
         </div>
       )}
