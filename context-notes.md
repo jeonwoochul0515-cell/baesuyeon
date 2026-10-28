@@ -420,3 +420,12 @@
   템플릿을 새로 만들 때 손으로 다르게 요약해 쓰다가 이번 같은 불일치가 또 생길 수 있다.
 - dateModified는 실제 콘텐츠 변경이 있을 때만 갱신할 것 — 점수를 위해 날짜만 바꾸는 것은
   GEO 신선도 신호를 거짓으로 만드는 것이라 하지 말 것.
+
+## 2026-10-28 광고 클릭 학부모 QA 수정 (179fde5, 배포 f7543985 production)
+- 기준선: 다른 도구의 홈 개편·칼럼 정적 빌드가 미커밋인 채 운영에 있어 3834ce9로 먼저 묶음(.gjc/는 .git/info/exclude로 로컬 제외).
+- 칼럼 "상담 신청"(/#contact)이 홈 중간 후기에 떨어지던 문제(측정: 도착 18,255px, 양식은 5,035px 아래) — App.tsx에서 ResizeObserver로 높이 변화마다 다시 맞춤, wheel·touchstart·keydown·pointerdown·6초에 멈춤, behavior instant(html smooth 때문).
+- 칼럼 6곳 고정 상담 막대는 scripts/build-content-pages.mjs가 원문 HTML에 삽입(간격 div 포함, privacy 제외).
+- 전화 custom001·카톡 custom002를 wcs.trans로(watchContactClicks, 홈·칼럼 공용). 양식 전환 wcs.cnv('2')는 그대로.
+- 검증: build·eslint 통과, 로컬·운영 puppeteer 측정 PASS(막대 46px, 양식 도착, 전환 기록, 1024/1180/390 푸터 안 가림). 독립 검토(별도 에이전트, codex 패킷은 참조 탐색 상한으로 incomplete) 지적 5건 반영.
+- QA 보고서: C:\Users\jeonw\.antigravity\이룸수학학원\qa-20261028\QA보고_광고클릭학부모_20261028.md
+- 남은 것: 합격 실적 문구 근거 확인(대표), 실제 접수 끝까지 시험(원장님 문자 감), 광고주센터에 custom001·002 사용자정의 전환 등록 여부.
