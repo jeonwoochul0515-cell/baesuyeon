@@ -8,6 +8,11 @@ export interface ColumnLink {
 
 export const COLUMNS: ColumnLink[] = [
   {
+    href: '/columns/math-careless-mistakes/',
+    shortLabel: '수학 시험 실수 줄이는 법',
+    label: '수학 시험 실수, 왜 반복되고 어떻게 줄일 수 있을까요?',
+  },
+  {
     href: '/columns/jungdeung-naesin-gichul/',
     shortLabel: '경주 중학교 수학 내신 기출문제',
     label: '경주여중·경주중·계림중 수학 내신 기출문제, 어떻게 구해야 할까요?',

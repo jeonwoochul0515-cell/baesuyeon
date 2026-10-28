@@ -1,6 +1,6 @@
 # 이룸수학 (경주수학학원)
 
-> 최종 업데이트: 2026-09-03 (경주 중학교 수학 내신 기출문제 칼럼 추가)
+> 최종 업데이트: 2026-10-28 (수학 시험 실수 줄이는 법 칼럼 추가)
 > 경상북도 경주시 황성동에 위치한 중등·고등 수학 전문 학원. 20년 경력 배수연 원장이 반당 최대 5명 소규모 맞춤 수업으로 지도한다. 서울대·의대 합격생을 배출했다.
 
 ## 핵심 정보
@@ -26,6 +26,7 @@
 
 ## 수학 칼럼 (학부모 가이드)
 - 칼럼 목록: https://iroommath.com/columns/
+- 수학 시험 실수 줄이는 법 (계산·문제 읽기·개념·옮겨 적기 4유형, 실수 기록법, 기말고사 전 4주 순서): https://iroommath.com/columns/math-careless-mistakes/
 - 경주여중·경주중·계림중 수학 내신 기출문제 (원본 대신 출제 경향 파악법, 2학기 준비 순서): https://iroommath.com/columns/jungdeung-naesin-gichul/
 - 경주 수학학원 고르는 기준 5가지 (반 정원·강사·기출 분석·수강료·피드백): https://iroommath.com/columns/gyeongju-math-academy-guide/
 - 경주 고등학교 내신 수학 대비법 (경주고·경주여고·문화고·계림고, 서술형·4주 일정): https://iroommath.com/columns/gyeongju-naesin-math/

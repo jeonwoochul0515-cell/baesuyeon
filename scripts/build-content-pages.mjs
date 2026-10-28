@@ -10,6 +10,7 @@ const distRoot = resolve(projectRoot, 'dist');
 
 const contentPages = [
   'columns/index.html',
+  'columns/math-careless-mistakes/index.html',
   'columns/jungdeung-naesin-gichul/index.html',
   'columns/gyeongju-math-academy-guide/index.html',
   'columns/gyeongju-naesin-math/index.html',
