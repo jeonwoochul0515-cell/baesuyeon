@@ -4,8 +4,8 @@
 // 이 파일은 그 위에 "전환"을 얹는다. 둘 다 있어야 광고 보고서의 전환수가 0을 벗어난다.
 // 실패해도 접수 흐름을 절대 막지 않는다 — 광고 집계보다 연락처를 받는 일이 먼저다.
 
+// 전환은 신 스크립트 wcs.trans 하나로만 보낸다. 구 스크립트(wcs.cnv·_nasa.cnv)와 섞으면 전환이 걸러진다(2026-11-07).
 interface NaverWcs {
-  cnv: (type: string, value: string) => string;
   inflow: (domain?: string) => void;
   trans?: (conv: { type: string }) => void;
 }
@@ -14,29 +14,17 @@ declare global {
   interface Window {
     wcs?: NaverWcs;
     wcs_add?: Record<string, string>;
-    _nasa?: Record<string, string>;
-    wcs_do?: (nasa?: Record<string, string>) => void;
   }
 }
 
-/** 네이버 전환 유형 코드 — 2번이 "신청/예약"이고 상담 신청이 여기에 해당한다. */
-const TYPE_APPLICATION = '2';
-
-/** 전환 1건의 가치(원). 상담은 매출이 확정되지 않으므로 1로 둔다. */
-const VALUE = '1';
-
 /**
- * 상담 신청 1건을 네이버에 전환으로 알린다.
+ * 상담 신청 1건을 네이버에 전환(lead)으로 알린다. 유형 외에 이름·연락처·금액은 싣지 않는다.
  * 접수 서버가 200을 돌려준 직후에만 부른다 — 실패한 접수를 전환으로 세면 숫자가 거짓이 된다.
  */
 export function reportConsultConversion(): void {
   try {
     if (typeof window === 'undefined') return; // 프리렌더(빌드 시점)에는 아무것도 하지 않는다
-    const { wcs, wcs_do } = window;
-    if (!wcs || !wcs_do) return; // 광고 차단·스크립트 미로딩이면 조용히 넘어간다
-    window._nasa = window._nasa || {};
-    window._nasa.cnv = wcs.cnv(TYPE_APPLICATION, VALUE);
-    wcs_do(window._nasa);
+    window.wcs?.trans?.({ type: 'lead' }); // 광고 차단·스크립트 미로딩이면 조용히 넘어간다
   } catch {
     /* 전환 보고 실패가 상담 접수를 방해해서는 안 된다 */
   }
@@ -55,7 +43,7 @@ export function watchContactClicks(): void {
     (e) => {
       const a = (e.target as Element | null)?.closest?.('a[href]');
       const href = a?.getAttribute('href') || '';
-      const kind = href.startsWith('tel:') ? 'call' : /open\.kakao\.com|pf\.kakao\.com/.test(href) ? 'kakao' : null;
+      const kind = href.startsWith('tel:') ? 'call' : /open\.kakao\.com|pf\.kakao\.com|qr\.kakao\.com/.test(href) ? 'kakao' : null;
       if (!kind) return;
       try {
         window.wcs?.trans?.({ type: CONTACT_TYPES[kind] });
