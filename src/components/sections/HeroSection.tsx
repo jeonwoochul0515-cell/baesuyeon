@@ -44,9 +44,10 @@ export default function HeroSection({ scrollTo }: HeroSectionProps) {
           fetchPriority="high" alt="바다를 향해 열린 고대 그리스 학당의 회랑과 수학자 — AI로 재현한 장면" />
         <div className="hero-shade" aria-hidden="true" />
         <div className="hero-intro">
-          <p className="eyebrow">경주 황성동 · 이룸수학 · 반당 최대 5명</p>
-          <h1 className="display"><span className="kr">기하학에는</span><br /><em className="kr">왕도가 없습니다</em></h1>
-          <p className="hero-brief">스스로 발견하는 힘. 배수연 원장과 함께.</p>
+          {/* 상호 검색(이룸수학)이 첫 제목에 정확히 걸리도록 상호·지역·업종을 h1 첫 줄에 둔다(2026-11-29).
+              이름은 네이버 플레이스·교습소 신고명과 같은 「이룸수학교습소」(학원법 제15조의2 제2항: 교습소는 ‘교습소’로 표시) */}
+          <h1 className="display"><span className="eyebrow">이룸수학교습소 · 경주 황성동 수학 · 반당 최대 5명</span><span className="kr">기하학에는</span><br /><em className="kr">왕도가 없습니다</em></h1>
+          <p className="hero-brief">경주 황성동 이룸수학교습소. 스스로 발견하는 힘, 배수연 원장과 함께.</p>
           <div className="hero-entry-actions">
             <Magnetic><button className="cta-btn on-press" onClick={() => scrollTo('contact')}>무료 상담 신청</button></Magnetic>
             <button className="hero-explore" onClick={() => scrollToGreekChapter(0)}>다섯 장면 속으로 ↓</button>
